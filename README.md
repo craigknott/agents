@@ -10,7 +10,8 @@ The two most important topics are:
 
 - [Verification contract](instructions/workflow.md#verification-contract) — define done, the oracle, and the baseline
   before editing, so agents can work and check themselves unattended.
-- [Delegation](instructions/delegation.md) — role routing across Claude and Codex models, and cross-provider review.
+- [Delegation](instructions/delegation.md) — role routing across Claude and Codex models, effort levels by risk, and
+  cross-provider review.
 
 The routing is a workload policy, not a benchmark result. Compare task outcomes, latency, and usage before retuning
 effort or routing.
@@ -57,16 +58,17 @@ and updates a skill there, list it in `.gitignore` so that only skills authored 
 
 | Role | Claude | Codex | Writes |
 |---|---|---|---|
-| `scout` | Haiku | `gpt-6-luna` medium | no |
+| `scout` | Haiku medium | `gpt-6-luna` high | no |
 | `explorer` | Sonnet medium | `gpt-6.1-sol` medium | no |
 | `worker` | Sonnet medium | `gpt-6.1-sol` medium | yes |
 | `reviewer` | Opus high | `gpt-6.1-sol` high | no |
 | `deep_reviewer` | Fable high | `gpt-6-astra` high | no |
 | `docs_researcher` | — | `gpt-6.1-sol` medium | no |
 
-Role files pin model and effort independently of the configured child defaults. Native subagents inherit the parent
-session's permissions. Codex enforces read-only roles with its sandbox. Native Claude read-only roles block the edit
-tools but keep Bash so reviewers can rerun checks.
+Role files pin model and effort independently of the configured child defaults.
+[Delegation](instructions/delegation.md#effort) says when a task runs above its role's pinned effort. Native subagents
+inherit the parent session's permissions. Codex enforces read-only roles with its sandbox. Native Claude read-only
+roles block the edit tools but keep Bash so reviewers can rerun checks.
 
 ### Cross-provider delegation
 

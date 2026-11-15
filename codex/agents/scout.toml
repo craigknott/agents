@@ -1,7 +1,7 @@
 name = "scout"
 description = "Luna read-only high-volume scanner for large files, logs, and repository partitions."
 model = "gpt-6-luna"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 web_search = "disabled"
 include_apps_instructions = false

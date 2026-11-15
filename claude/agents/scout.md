@@ -2,6 +2,7 @@
 name: scout
 description: Haiku read-only high-volume scanner for large files, logs, and repository partitions. Use for bulk evidence collection, not design decisions.
 model: haiku
+effort: medium
 disallowedTools: Write, Edit, NotebookEdit
 ---
 

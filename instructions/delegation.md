@@ -15,7 +15,7 @@ Route by job, not by habit. The roles exist on both platforms with the same name
 
 | Role | Job | Claude | Codex |
 |---|---|---|---|
-| `scout` | High-volume scans of files, logs, or repository partitions | Haiku | `gpt-6-luna` medium |
+| `scout` | High-volume scans of files, logs, or repository partitions | Haiku medium | `gpt-6-luna` high |
 | `explorer` | Targeted evidence gathering and path tracing | Sonnet medium | `gpt-6.1-sol` medium |
 | `worker` | Bounded implementation with a verification contract | Sonnet medium | `gpt-6.1-sol` medium |
 | `reviewer` | Review of well-scoped changes | Opus high | `gpt-6.1-sol` high |
@@ -23,9 +23,30 @@ Route by job, not by habit. The roles exist on both platforms with the same name
 
 Codex also has `docs_researcher` for OpenAI and Context7 documentation lookups.
 
+## Effort
+
+Each role pins the effort level for routine work in its scope. When you delegate implementation or exploration, set
+the level from the task's risk level in `~/.agents/instructions/workflow.md`. Use the first row that matches:
+
+| Task | Effort |
+|---|---|
+| High risk, work over about 30 minutes, or a retry after a lower level failed | `xhigh` on Fable or `gpt-6-astra` |
+| Medium risk, a bug whose cause is unknown, or a change across modules | `high` |
+| Any other task | The role's pinned level |
+
+- Reviews keep the pinned `high` of `reviewer` and `deep_reviewer`. The risk level chooses the role, not the effort.
+- Use `max` or `ultra` only when the user asks. Each step above `high` adds latency and usage for an uneven gain.
+- An explicit model or effort choice from the user overrides this table. A request to use a model more, or a note
+  about spare capacity, chooses the model, not the effort.
+- Set the model and level when you start the child. In Claude Code, a model or level that you pass overrides the
+  role's pin, but `CLAUDE_CODE_EFFORT_LEVEL` overrides every level when it is set. In Codex, the role file's model
+  and level win over values that you pass. To run a Codex child on another model or level, use the harness's
+  delegation mechanism instead of the native role, when it can set them. Otherwise, the pin applies.
+
 ## How to Delegate
 
-- **Same provider:** use the harness's native subagent tool with the role name.
+- **Same provider:** use the harness's native subagent tool with the role name, except where [Effort](#effort) says
+  to use another path.
 - **Other provider:** use the cross-provider delegation mechanism that the active harness provides, and follow the
   harness's rules for it. This pack does not ship one. When the harness has none, say so and keep the work on the
   current provider.
