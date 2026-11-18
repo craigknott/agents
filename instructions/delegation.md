@@ -18,6 +18,7 @@ Route by job, not by habit. The roles exist on both platforms with the same name
 | `scout` | High-volume scans of files, logs, or repository partitions | Haiku medium | `gpt-6-luna` high |
 | `explorer` | Targeted evidence gathering and path tracing | Sonnet medium | `gpt-6.2-sol` medium |
 | `worker` | Bounded implementation with a verification contract | Sonnet medium | `gpt-6.2-sol` medium |
+| `deep_worker` | High-risk, long, or retried implementation with a verification contract | Fable xhigh | `gpt-6.2-astra` xhigh |
 | `reviewer` | Review of well-scoped changes | Opus high | `gpt-6.2-sol` high |
 | `deep_reviewer` | Ambiguous, complex, or high-risk review and design checks | Fable high | `gpt-6.2-astra` high |
 
@@ -34,6 +35,8 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
 | Medium risk, a bug whose cause is unknown, or a change across modules | `high` |
 | Any other task | The role's pinned level |
 
+- For implementation, the first row means `deep_worker`, which pins that model and level on both platforms. Use
+  `worker` for the other rows.
 - Reviews keep the pinned `high` of `reviewer` and `deep_reviewer`. The risk level chooses the role, not the effort.
 - Use `max` or `ultra` only when the user asks. Each step above `high` adds latency and usage for an uneven gain.
 - An explicit model or effort choice from the user overrides this table. A request to use a model more, or a note
@@ -50,8 +53,8 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
 - **Other provider:** use the cross-provider delegation mechanism that the active harness provides, and follow the
   harness's rules for it. This pack does not ship one. When the harness has none, say so and keep the work on the
   current provider.
-- Only `worker` may write, so give it its own worktree or a clean scope. Calls can take several minutes; run them in
-  the background when the harness supports it.
+- Only `worker` and `deep_worker` may write, so give each one its own worktree or a clean scope. Calls can take
+  several minutes; run them in the background when the harness supports it.
 - Treat a delegation that fails, times out, or returns no output as **not done**, never as "no findings". Report it
   and retry or proceed without it.
 

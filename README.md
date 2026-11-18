@@ -61,6 +61,7 @@ and updates a skill there, list it in `.gitignore` so that only skills authored 
 | `scout` | Haiku medium | `gpt-6-luna` high | no |
 | `explorer` | Sonnet medium | `gpt-6.2-sol` medium | no |
 | `worker` | Sonnet medium | `gpt-6.2-sol` medium | yes |
+| `deep_worker` | Fable xhigh | `gpt-6.2-astra` xhigh | yes |
 | `reviewer` | Opus high | `gpt-6.2-sol` high | no |
 | `deep_reviewer` | Fable high | `gpt-6.2-astra` high | no |
 | `docs_researcher` | — | `gpt-6.2-sol` medium | no |

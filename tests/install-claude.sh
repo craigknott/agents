@@ -40,7 +40,7 @@ CLAUDE_CONFIG_DIR="${existing_home}" "${repo_root}/scripts/install-claude.sh" >"
 for agent_file in "${repo_root}"/claude/agents/*.md; do
   cmp "${agent_file}" "${existing_home}/agents/${agent_file##*/}"
 done
-grep -Fq 'Installed 5 Claude agents in ' "${test_root}/first.txt"
+grep -Fq 'Installed 6 Claude agents in ' "${test_root}/first.txt"
 grep -Fq '# Keep this personal instruction.' "${existing_home}/CLAUDE.md"
 test "$(grep -Fxc "${claude_loader}" "${existing_home}/CLAUDE.md")" -eq 1
 test "$(cksum "${existing_home}/settings.json")" = "${settings_before}"

@@ -52,7 +52,7 @@ CODEX_HOME="${fallback_home}" "${repo_root}/scripts/install-codex.sh" >"${test_r
 for agent_file in "${repo_root}"/codex/agents/*.toml; do
   cmp "${agent_file}" "${fallback_home}/agents/${agent_file##*/}"
 done
-grep -Fq 'Installed 6 Codex agents in ' "${test_root}/fallback-first.txt"
+grep -Fq 'Installed 7 Codex agents in ' "${test_root}/fallback-first.txt"
 test ! -e "${fallback_home}/agents/explorer_sol.toml"
 test ! -e "${fallback_home}/agents/bulk_scout.toml"
 for backed_up in explorer_sol bulk_scout worker; do
