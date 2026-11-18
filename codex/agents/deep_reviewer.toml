@@ -1,6 +1,6 @@
 name = "deep_reviewer"
 description = "Astra read-only reviewer for ambiguous, complex, or high-risk changes."
-model = "gpt-6-astra"
+model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 web_search = "disabled"

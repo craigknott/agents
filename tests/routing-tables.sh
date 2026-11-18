@@ -14,7 +14,7 @@ claude_cell() {
     END { print model effort }' "$1"
 }
 
-# A Codex cell is the model in backticks, then the effort: "`gpt-6.1-sol` medium".
+# A Codex cell is the model in backticks, then the effort: "`gpt-6.2-sol` medium".
 codex_cell() {
   printf '`%s` %s\n' "$(sed -n 's/^model = "\(.*\)"$/\1/p' "$1")" \
     "$(sed -n 's/^model_reasoning_effort = "\(.*\)"$/\1/p' "$1")"

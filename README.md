@@ -59,16 +59,18 @@ and updates a skill there, list it in `.gitignore` so that only skills authored 
 | Role | Claude | Codex | Writes |
 |---|---|---|---|
 | `scout` | Haiku medium | `gpt-6-luna` high | no |
-| `explorer` | Sonnet medium | `gpt-6.1-sol` medium | no |
-| `worker` | Sonnet medium | `gpt-6.1-sol` medium | yes |
-| `reviewer` | Opus high | `gpt-6.1-sol` high | no |
-| `deep_reviewer` | Fable high | `gpt-6-astra` high | no |
-| `docs_researcher` | — | `gpt-6.1-sol` medium | no |
+| `explorer` | Sonnet medium | `gpt-6.2-sol` medium | no |
+| `worker` | Sonnet medium | `gpt-6.2-sol` medium | yes |
+| `reviewer` | Opus high | `gpt-6.2-sol` high | no |
+| `deep_reviewer` | Fable high | `gpt-6.2-astra` high | no |
+| `docs_researcher` | — | `gpt-6.2-sol` medium | no |
 
 Role files pin model and effort independently of the configured child defaults.
 [Delegation](instructions/delegation.md#effort) says when a task runs above its role's pinned effort. Native subagents
-inherit the parent session's permissions. Codex enforces read-only roles with its sandbox. Native Claude read-only
-roles block the edit tools but keep Bash so reviewers can rerun checks.
+inherit the parent session's permissions. Codex ignores `sandbox_mode` in a role file and keeps the parent's sandbox,
+so its read-only roles rely on their instructions, and its writing roles can write only when the parent can
+([subagent sandbox controls](https://learn.chatgpt.com/docs/agent-configuration/subagents#approvals-and-sandbox-controls)).
+Native Claude read-only roles block the edit tools but keep Bash so reviewers can rerun checks.
 
 ### Cross-provider delegation
 
@@ -81,16 +83,19 @@ same-provider reviewer and say so in the report.
 
 To reproduce this setup's model defaults and six-child concurrency ceiling, merge these settings into the Codex home's
 `config.toml`. Put root keys before any table, and update existing keys instead of duplicating them. The
-[Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) defines them.
+[Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) defines them. OpenAI lists
+the GPT-6.2 models for the Codex app and CLI only, and the Codex role files pin them too. If you also use the IDE
+extension, which shares this configuration, pick a [model](https://learn.chatgpt.com/docs/models) that every client you
+use offers.
 
 ```toml
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 
 [agents]
 enabled = true
 max_concurrent_threads_per_session = 6
-default_subagent_model = "gpt-6.1-sol"
+default_subagent_model = "gpt-6.2-sol"
 default_subagent_reasoning_effort = "medium"
 
 [features]

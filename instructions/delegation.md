@@ -16,10 +16,10 @@ Route by job, not by habit. The roles exist on both platforms with the same name
 | Role | Job | Claude | Codex |
 |---|---|---|---|
 | `scout` | High-volume scans of files, logs, or repository partitions | Haiku medium | `gpt-6-luna` high |
-| `explorer` | Targeted evidence gathering and path tracing | Sonnet medium | `gpt-6.1-sol` medium |
-| `worker` | Bounded implementation with a verification contract | Sonnet medium | `gpt-6.1-sol` medium |
-| `reviewer` | Review of well-scoped changes | Opus high | `gpt-6.1-sol` high |
-| `deep_reviewer` | Ambiguous, complex, or high-risk review and design checks | Fable high | `gpt-6-astra` high |
+| `explorer` | Targeted evidence gathering and path tracing | Sonnet medium | `gpt-6.2-sol` medium |
+| `worker` | Bounded implementation with a verification contract | Sonnet medium | `gpt-6.2-sol` medium |
+| `reviewer` | Review of well-scoped changes | Opus high | `gpt-6.2-sol` high |
+| `deep_reviewer` | Ambiguous, complex, or high-risk review and design checks | Fable high | `gpt-6.2-astra` high |
 
 Codex also has `docs_researcher` for OpenAI and Context7 documentation lookups.
 
@@ -30,7 +30,7 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
 
 | Task | Effort |
 |---|---|
-| High risk, work over about 30 minutes, or a retry after a lower level failed | `xhigh` on Fable or `gpt-6-astra` |
+| High risk, work over about 30 minutes, or a retry after a lower level failed | `xhigh` on Fable or `gpt-6.2-astra` |
 | Medium risk, a bug whose cause is unknown, or a change across modules | `high` |
 | Any other task | The role's pinned level |
 
