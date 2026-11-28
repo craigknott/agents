@@ -102,9 +102,33 @@ documented verification command, take it from CI or the manifests and propose a 
   contract. Splitting a finished diff afterwards is harder and tends to leave layers that cannot be tested alone.
 - Separate independent refactors, dependency or generated-file churn, migrations, and behavior changes when practical.
   If a change cannot be divided safely, explain the coupling and give reviewers a clear path through it.
-- Optimize code for the next reader: use names that convey intent, keep control flow direct, keep responsibilities
-  cohesive, and document non-obvious reasons or invariants rather than restating the code.
+- Use names that convey intent and keep control flow direct. Express invariants in types, assertions, or tests.
+  Record design decisions in project documentation when the reason cannot be inferred from the code.
 - Do not sacrifice clarity merely to reduce line count or diff size.
+
+## Comment Checks at Project Setup
+
+Add a parser-based comment check to the project's lint command and run it in CI. Scope it to hand-written source and
+tests. When adopting it in an existing project, use a baseline or filter diagnostics to added lines so unrelated
+edits do not require deleting old comments. Allow only the specific notices and directives the project requires.
+
+- In an ESLint project, use a local rule that visits `Program`, calls `context.sourceCode.getAllComments()`, and
+  reports tokens of type `Line` or `Block`. This preserves executable shebangs. [ESLint comment API](https://eslint.org/docs/latest/extend/custom-rules#accessing-comments)
+- For projects using ast-grep, match the comment node kinds in each language's grammar. For example, save the
+  following JavaScript rule as `rules/no-js-comments.yml` and run `ast-grep scan --rule rules/no-js-comments.yml`
+  against the project's source and test paths. [ast-grep scan](https://ast-grep.github.io/reference/cli/scan.html)
+
+```yaml
+id: no-js-comments
+language: JavaScript
+severity: error
+message: Write code without comments.
+rule:
+  kind: comment
+```
+
+Verify the lint command fails on a standalone comment and a trailing comment, and passes on comment markers inside
+strings and on each required directive or notice.
 
 ## Feature Gates
 

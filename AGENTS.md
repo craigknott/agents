@@ -11,6 +11,10 @@ Treat these files and skills as defaults for fulfilling the user's request. Expl
 defaults; resolve routine choices from repository evidence and session context. Avoid repeating behavior already
 supplied by the active harness.
 
+Write new source code and tests without comments. This includes inline explanations, TODOs, commented-out code, and
+optional documentation comments. Keep notices required by a license and annotations required by a tool or public API.
+When setting up project linting, follow the comment checks in `~/.agents/instructions/workflow.md`.
+
 For any non-trivial change, state the request and its assumptions, then define a verification contract, as described
 in `~/.agents/instructions/workflow.md`, before editing. A change is trivial only when it changes no behavior and one
 obvious check proves it, such as a typo or formatting fix. Keep the contract in your plan or delegated brief; never
