@@ -23,6 +23,18 @@ write task details into these instruction files.
 In every response, lead with the answer or outcome, separate observed facts from assumptions, and state what you did
 not verify. `~/.agents/instructions/communication.md` has the full writing guidance.
 
+## Skills
+
+Shared skills live in `~/.agents/skills/<name>/SKILL.md`. When you read a request, check it against these triggers
+before you explore or edit anything, and load each matching skill first, even when the user does not name it. In
+Claude Code, use the Skill tool; elsewhere, read the `SKILL.md`.
+
+- `c4-architecture` — The user wants to see or understand how a system or codebase is built: an architecture or C4
+  diagram, a system map, or a visual of how requests or data flow through its services.
+- `formal-verification` — The user asks to formally verify, model check, or prove a design or algorithm, or names
+  TLA+, Alloy, or Lean. Also when high-risk work, or a request to make sure such work is correct, depends on
+  concurrency, ordering, retries, locks, protocols, or invariants that tests cannot exhaust.
+
 ## Topics
 
 - `~/.agents/instructions/communication.md` — Clear writing and choosing formats that help the user understand and

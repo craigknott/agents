@@ -54,6 +54,14 @@ needed for these global instructions.
 its user skills folder; the Claude installer links each skill into `~/.claude/skills`. When a third-party tool installs
 and updates a skill there, list it in `.gitignore` so that only skills authored here are tracked.
 
+`AGENTS.md`, which both tools always load, lists each skill with its trigger, so an agent uses the skill whenever the
+task matches, even when the user does not name it. `tests/skills.sh` fails when that list and `skills/` disagree.
+
+| Skill | What it does | Needs |
+|---|---|---|
+| `c4-architecture` | Builds one static HTML page with an interactive C4 model of the code: double-click drill-down, tooltips and detail panels, and request flows with sequence diagrams | Node 18 or later |
+| `formal-verification` | Confirms the properties with the user, then checks them with TLA+, Alloy 6, or Lean 4 through `formal/verify.sh` in the project's verify command and CI | Java 17 or later and curl; elan for Lean |
+
 ### Roles
 
 | Role | Claude | Codex | Writes |
@@ -120,16 +128,18 @@ printf '@~/.agents/AGENTS.md\n' > /path/to/tool/instructions-file.md
 - `claude/agents/` — Claude Code role definitions.
 - `skills/` — shared skills, read by Codex directly and linked into Claude Code.
 - `scripts/` — installers and their shared helpers.
-- `tests/` — checks for the installers, pinned models, role parity, and the routing tables.
-- `tests/behavior/` — scenario prompts that show how a real agent reads the instructions. They call a model, so they
-  run only when you ask.
+- `tests/` — checks for the installers, pinned models, role parity, the routing tables, and the shared skills.
+- `tests/behavior/` — scenario prompts that show how a real agent reads the instructions and when it loads a skill.
+  They call a model, so they run only when you ask.
+- `tests/toolchain/` — runs the formal verification runner against the real tools. It downloads them, so it runs only
+  when you ask.
 
 ## Verify
 
 Run the checks after changing the pack:
 
 ```sh
-for f in scripts/*.sh tests/*.sh tests/behavior/*.sh; do sh -n "$f"; done
+for f in scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh; do sh -n "$f"; done
 for t in tests/*.sh; do sh "$t"; done
 git diff --check
 ```
@@ -137,19 +147,35 @@ git diff --check
 `tests/models.sh` checks that every pinned Codex model is offered by the local Codex CLI (`models_cache.json`), and that
 Claude models are valid aliases or IDs. `tests/role-parity.sh` checks that each shared role has the same name and
 instructions on both platforms. `tests/routing-tables.sh` checks that the routing tables in this file and in
-`instructions/delegation.md` show the model and effort that each role file pins. The other tests check the installers.
-None of these checks shows how a model interprets the instructions.
+`instructions/delegation.md` show the model and effort that each role file pins. `tests/skills.sh` checks each skill's
+frontmatter, the bundled files its `SKILL.md` refers to, and its line in the Skills section of `AGENTS.md`.
+`tests/c4-architecture.sh` tests the C4 model validator and page builder with Node. `tests/formal-verification.sh`
+tests the formal verification runner against stubs that replay the real tools' output, so it runs offline. The other
+tests check the installers. None of these checks shows how a model interprets the instructions.
 
-To see that, run the scenario prompts after you change how agents handle a request:
+To see that, run the scenario prompts after you change how agents handle a request or when a skill should load:
 
 ```sh
 sh tests/behavior/assumptions.sh claude
 sh tests/behavior/assumptions.sh codex
+sh tests/behavior/skill-triggers.sh claude
+sh tests/behavior/skill-triggers.sh codex
 ```
 
-Each scenario runs one prompt in a throwaway repository with your own CLI configuration. The script checks what the
-agent did to the files, and prints the reply for you to read against the stated expectation. The runs call a model and
-take a few minutes.
+Each scenario runs one prompt in a throwaway repository with your own CLI configuration. `assumptions.sh` checks what
+the agent did to the files, and prints the reply for you to read against the stated expectation. `skill-triggers.sh`
+checks that each shared skill loads from a prompt that does not name it and stays unloaded for a near-miss prompt, and
+that formal verification changes no files before the user confirms the properties. The runs call a model and take a
+few minutes.
+
+To check the formal verification runner against the real TLA+, Alloy, and Lean tools, put Java 17 or later, `lake`
+from elan, and curl on `PATH`, then run:
+
+```sh
+sh tests/toolchain/formal-verification.sh
+```
+
+It downloads the pinned TLA+ and Alloy jars on first use and takes under a minute after that.
 
 After installing, confirm both tools load the shared instructions and roles:
 
