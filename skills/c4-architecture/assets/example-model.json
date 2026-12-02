@@ -1,0 +1,257 @@
+{
+  "title": "Acme Shop architecture",
+  "scope": "The Acme Shop storefront, order API, and fulfilment worker, from browsing to a shipped order.",
+  "source": { "repository": "acme/shop", "commit": "4f2c9e1" },
+  "elements": [
+    {
+      "id": "customer",
+      "kind": "person",
+      "name": "Shopper",
+      "description": "Browses the catalogue and places orders",
+      "summary": "A signed-in or guest customer using the storefront on desktop or mobile. Most traffic arrives from search and email campaigns.",
+      "facts": { "Peak traffic": "~1,200 sessions/min", "Auth": "Optional account" }
+    },
+    {
+      "id": "admin",
+      "kind": "person",
+      "name": "Store admin",
+      "description": "Manages products, stock and refunds",
+      "summary": "Staff member who uses the admin pages of the storefront to edit the catalogue and handle refunds.",
+      "facts": { "Access": "SSO, admin role" }
+    },
+    {
+      "id": "shop",
+      "kind": "system",
+      "name": "Acme Shop",
+      "description": "Online store: catalogue, cart, checkout and fulfilment",
+      "summary": "The system this model covers. A Next.js storefront talks to one Node.js API; a worker handles slow fulfilment work from a Redis-backed queue.",
+      "facts": { "Owner": "Commerce team", "Hosting": "Kubernetes on AWS", "Repo": "acme/shop" },
+      "source": [{ "path": "README.md" }, { "path": "deploy/helm/values.yaml" }]
+    },
+    {
+      "id": "shop.web",
+      "kind": "container",
+      "parent": "shop",
+      "name": "Storefront web app",
+      "technology": "Next.js 15, React",
+      "description": "Server-rendered storefront and admin pages",
+      "shape": "webapp",
+      "summary": "Renders product, cart and checkout pages on the server and calls the Shop API for all data. Admin pages live under /admin behind SSO.",
+      "facts": { "Runtime": "Node.js 22", "Replicas": "4", "Port": "3000" },
+      "details": [
+        { "title": "Routes", "items": ["/", "/products/[slug]", "/search", "/cart", "/checkout", "/orders/[id]", "/admin/products", "/admin/refunds"] },
+        { "title": "Caching", "items": ["Product pages use ISR with a 60 s revalidate", "Cart and checkout are never cached"] }
+      ],
+      "source": [{ "path": "apps/web/next.config.ts" }, { "path": "apps/web/src/lib/api-client.ts", "line": 12 }]
+    },
+    {
+      "id": "shop.api",
+      "kind": "container",
+      "parent": "shop",
+      "name": "Shop API",
+      "technology": "Node.js 22, Fastify",
+      "description": "JSON API for catalogue, carts, orders and payments",
+      "summary": "A modular monolith. Each module owns its tables; modules call each other in-process. Payment provider callbacks arrive as signed webhooks.",
+      "facts": { "Replicas": "3", "Port": "8080", "p95 latency": "140 ms" },
+      "details": [
+        { "title": "Endpoints", "items": ["GET /products", "GET /products/:id", "GET /search", "PUT /cart/items", "POST /orders", "GET /orders/:id", "POST /sessions", "POST /webhooks/payments", "POST /admin/refunds"] },
+        { "title": "Risks", "items": ["Webhook handler and checkout both write order status; ordering relies on a status check", "No rate limit on /search"] }
+      ],
+      "source": [{ "path": "apps/api/src/server.ts", "line": 18 }, { "path": "apps/api/src/modules" }]
+    },
+    {
+      "id": "shop.worker",
+      "kind": "container",
+      "parent": "shop",
+      "name": "Fulfilment worker",
+      "technology": "Node.js 22, BullMQ",
+      "description": "Runs fulfilment jobs: shipment requests and emails",
+      "summary": "Consumes jobs from the queue with retries and exponential back-off. Idempotent per order id.",
+      "facts": { "Concurrency": "10 jobs", "Retries": "5, exponential" },
+      "source": [{ "path": "apps/worker/src/index.ts", "line": 7 }]
+    },
+    {
+      "id": "shop.db",
+      "kind": "container",
+      "parent": "shop",
+      "name": "Shop database",
+      "technology": "PostgreSQL 16",
+      "description": "Products, carts, orders and sessions",
+      "shape": "database",
+      "summary": "Single primary with one read replica. Schema migrations run from the API image at deploy time.",
+      "facts": { "Size": "~40 GB", "Backups": "Daily snapshot, 7-day PITR" },
+      "source": [{ "path": "apps/api/migrations" }]
+    },
+    {
+      "id": "shop.queue",
+      "kind": "container",
+      "parent": "shop",
+      "name": "Job queue",
+      "technology": "Redis 7",
+      "description": "Holds fulfilment jobs between the API and the worker",
+      "shape": "queue",
+      "summary": "BullMQ queues stored in a managed Redis instance. Jobs are retained for 24 hours after completion.",
+      "facts": { "Queues": "fulfil-order, send-email" },
+      "source": [{ "path": "packages/queue/src/queues.ts", "line": 3 }]
+    },
+    {
+      "id": "shop.api.auth",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Sessions",
+      "technology": "Fastify plugin",
+      "description": "Signs users in and checks session cookies",
+      "summary": "Issues HTTP-only session cookies and attaches the user to each request.",
+      "source": [{ "path": "apps/api/src/modules/sessions/plugin.ts", "line": 9 }]
+    },
+    {
+      "id": "shop.api.catalog",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Catalogue",
+      "technology": "TypeScript module",
+      "description": "Product listing, detail and search",
+      "summary": "Serves product data and full-text search using PostgreSQL tsvector columns.",
+      "source": [{ "path": "apps/api/src/modules/catalog/routes.ts", "line": 21 }]
+    },
+    {
+      "id": "shop.api.cart",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Cart",
+      "technology": "TypeScript module",
+      "description": "Adds, removes and prices cart items",
+      "source": [{ "path": "apps/api/src/modules/cart/routes.ts", "line": 14 }]
+    },
+    {
+      "id": "shop.api.orders",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Orders",
+      "technology": "TypeScript module",
+      "description": "Creates orders and tracks their status",
+      "summary": "Owns the order state machine: pending, paid, shipped, refunded. Enqueues fulfilment once an order is paid.",
+      "facts": { "States": "pending, paid, shipped, refunded" },
+      "details": [
+        { "title": "Invariants", "items": ["An order is paid at most once", "Refunds only from paid or shipped"] }
+      ],
+      "source": [{ "path": "apps/api/src/modules/orders/service.ts", "line": 33 }, { "path": "apps/api/src/modules/orders/state.ts" }]
+    },
+    {
+      "id": "shop.api.payments",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Payments",
+      "technology": "TypeScript module",
+      "description": "Creates payment intents with the provider",
+      "summary": "Thin adapter around the provider's REST API. Stores the intent id on the order.",
+      "source": [{ "path": "apps/api/src/modules/payments/client.ts", "line": 11 }]
+    },
+    {
+      "id": "shop.api.webhooks",
+      "kind": "component",
+      "parent": "shop.api",
+      "name": "Payment webhooks",
+      "technology": "Fastify route",
+      "description": "Verifies and applies payment events",
+      "summary": "Checks the provider signature, de-duplicates by event id, then updates the order.",
+      "source": [{ "path": "apps/api/src/modules/payments/webhooks.ts", "line": 27 }]
+    },
+    {
+      "id": "payments",
+      "kind": "system",
+      "name": "Payment provider",
+      "technology": "Card payments API",
+      "description": "Takes card payments and sends payment events",
+      "external": true,
+      "summary": "Third-party card processor. The shop never sees card numbers; the browser tokenises cards with the provider's script.",
+      "facts": { "Contract": "PCI DSS SAQ A" }
+    },
+    {
+      "id": "email",
+      "kind": "system",
+      "name": "Email service",
+      "technology": "Transactional email API",
+      "description": "Sends order confirmations and shipping notices",
+      "external": true
+    },
+    {
+      "id": "warehouse",
+      "kind": "system",
+      "name": "Warehouse system",
+      "description": "Picks, packs and ships orders",
+      "external": true,
+      "confidence": "inferred",
+      "summary": "Inferred from the worker's shipment client; the warehouse's own API docs were not in the repository."
+    }
+  ],
+  "relationships": [
+    { "id": "browse", "from": "customer", "to": "shop.web", "label": "Browses and places orders", "technology": "HTTPS" },
+    { "id": "manage", "from": "admin", "to": "shop.web", "label": "Manages products and refunds", "technology": "HTTPS" },
+    { "id": "web-auth", "from": "shop.web", "to": "shop.api.auth", "label": "Signs users in", "technology": "JSON/HTTPS" },
+    { "id": "web-catalog", "from": "shop.web", "to": "shop.api.catalog", "label": "Fetches products", "technology": "JSON/HTTPS" },
+    { "id": "web-cart", "from": "shop.web", "to": "shop.api.cart", "label": "Updates the cart", "technology": "JSON/HTTPS" },
+    { "id": "web-orders", "from": "shop.web", "to": "shop.api.orders", "label": "Submits checkout", "technology": "JSON/HTTPS" },
+    { "id": "auth-db", "from": "shop.api.auth", "to": "shop.db", "label": "Reads and writes sessions", "technology": "SQL" },
+    { "id": "catalog-db", "from": "shop.api.catalog", "to": "shop.db", "label": "Queries products", "technology": "SQL" },
+    { "id": "cart-db", "from": "shop.api.cart", "to": "shop.db", "label": "Stores carts", "technology": "SQL" },
+    { "id": "orders-db", "from": "shop.api.orders", "to": "shop.db", "label": "Reads and writes orders", "technology": "SQL" },
+    { "id": "orders-payments", "from": "shop.api.orders", "to": "shop.api.payments", "label": "Requests a charge", "technology": "In-process call" },
+    { "id": "orders-queue", "from": "shop.api.orders", "to": "shop.queue", "label": "Enqueues fulfilment jobs", "technology": "BullMQ", "async": true },
+    { "id": "payments-provider", "from": "shop.api.payments", "to": "payments", "label": "Creates payment intents", "technology": "REST/HTTPS", "source": [{ "path": "apps/api/src/modules/payments/client.ts", "line": 40 }] },
+    { "id": "provider-webhooks", "from": "payments", "to": "shop.api.webhooks", "label": "Sends payment events", "technology": "Signed webhook", "async": true, "details": "Retried by the provider for up to 3 days until the API answers 2xx." },
+    { "id": "webhooks-orders", "from": "shop.api.webhooks", "to": "shop.api.orders", "label": "Marks orders paid", "technology": "In-process call" },
+    { "id": "worker-queue", "from": "shop.worker", "to": "shop.queue", "label": "Takes fulfilment jobs", "technology": "BullMQ", "async": true },
+    { "id": "worker-db", "from": "shop.worker", "to": "shop.db", "label": "Loads orders, records shipments", "technology": "SQL" },
+    { "id": "worker-warehouse", "from": "shop.worker", "to": "warehouse", "label": "Requests shipment", "technology": "REST/HTTPS" },
+    { "id": "worker-email", "from": "shop.worker", "to": "email", "label": "Sends order emails", "technology": "REST/HTTPS", "async": true },
+    { "id": "email-customer", "from": "email", "to": "customer", "label": "Delivers emails", "technology": "SMTP", "async": true }
+  ],
+  "flows": [
+    {
+      "id": "checkout",
+      "name": "Checkout",
+      "description": "A shopper pays for their cart; the order stays pending until the provider confirms.",
+      "steps": [
+        { "from": "customer", "to": "shop.web", "label": "Clicks Place order", "data": "cart id, shipping address, card token" },
+        { "from": "shop.web", "to": "shop.api.orders", "label": "POST /orders", "data": "cart id, address, card token" },
+        { "from": "shop.api.orders", "to": "shop.db", "label": "Inserts a pending order", "data": "order, line items" },
+        { "from": "shop.api.orders", "to": "shop.api.payments", "label": "Charges the order total", "data": "order id, amount" },
+        { "from": "shop.api.payments", "to": "payments", "label": "Creates a payment intent", "data": "amount, currency, card token" },
+        { "from": "payments", "to": "shop.api.payments", "label": "Intent accepted", "data": "intent id, status: processing", "reply": true },
+        { "from": "shop.api.payments", "to": "shop.api.orders", "label": "Charge pending", "reply": true },
+        { "from": "shop.api.orders", "to": "shop.web", "label": "201 Created", "data": "order id, status: pending", "reply": true },
+        { "from": "shop.web", "to": "customer", "label": "Shows the order confirmation page", "reply": true }
+      ]
+    },
+    {
+      "id": "fulfilment",
+      "name": "Payment confirmed to shipment",
+      "description": "Asynchronous: a provider event marks the order paid and the worker ships it and emails the shopper.",
+      "steps": [
+        { "from": "payments", "to": "shop.api.webhooks", "label": "payment_intent.succeeded", "data": "event id, intent id, signature" },
+        { "from": "shop.api.webhooks", "to": "shop.api.orders", "label": "Marks the order paid", "data": "order id" },
+        { "from": "shop.api.orders", "to": "shop.db", "label": "Updates status to paid" },
+        { "from": "shop.api.orders", "to": "shop.queue", "label": "Enqueues fulfil-order", "data": "order id" },
+        { "from": "shop.worker", "to": "shop.queue", "label": "Takes the fulfil-order job" },
+        { "from": "shop.worker", "to": "shop.db", "label": "Loads order and items" },
+        { "from": "shop.worker", "to": "warehouse", "label": "Requests shipment", "data": "address, items" },
+        { "from": "shop.worker", "to": "email", "label": "Sends the confirmation email", "data": "template, order summary" },
+        { "from": "email", "to": "customer", "label": "Delivers the confirmation" }
+      ]
+    },
+    {
+      "id": "search",
+      "name": "Product search",
+      "description": "A shopper searches the catalogue.",
+      "steps": [
+        { "from": "customer", "to": "shop.web", "label": "Searches for \"boots\"" },
+        { "from": "shop.web", "to": "shop.api.catalog", "label": "GET /search?q=boots" },
+        { "from": "shop.api.catalog", "to": "shop.db", "label": "Full-text query", "data": "tsquery, limit 24" },
+        { "from": "shop.db", "to": "shop.api.catalog", "label": "Matching rows", "reply": true },
+        { "from": "shop.api.catalog", "to": "shop.web", "label": "Product list", "data": "24 products, facets", "reply": true },
+        { "from": "shop.web", "to": "customer", "label": "Renders the results page", "reply": true }
+      ]
+    }
+  ]
+}

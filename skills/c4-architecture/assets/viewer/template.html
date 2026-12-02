@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<link rel="icon" href="data:,">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="heading">
+      <h1 id="model-title">{{heading}}</h1>
+      <p class="scope"><span id="model-scope">{{scope}}</span><span id="model-source" class="source"></span></p>
+    </div>
+    <div class="toolbar">
+      <label class="flow-picker">
+        <span>Flow</span>
+        <select id="flow-select">
+          <option value="">None</option>
+        </select>
+      </label>
+      <div class="segmented" role="group" aria-label="Show as">
+        <button type="button" id="mode-diagram" aria-pressed="true">Diagram</button>
+        <button type="button" id="mode-sequence" aria-pressed="false">Sequence</button>
+      </div>
+      <button type="button" id="labels-toggle" class="tool toggle" aria-pressed="false" title="Show a label on every line" hidden>All labels</button>
+      <button type="button" id="legend-toggle" class="tool" aria-expanded="false" aria-controls="legend">Legend</button>
+      <button type="button" id="theme-toggle" class="tool" aria-label="Colour theme: automatic">Auto</button>
+    </div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol id="crumbs"></ol>
+      <span id="view-kind" class="view-kind"></span>
+    </nav>
+  </header>
+  <main class="stage" id="stage">
+    <svg id="canvas" class="canvas" tabindex="0" aria-label="Architecture diagram. Drag or use the arrow keys to pan, scroll or press plus and minus to zoom, 0 to fit.">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-fill" d="M0,1 L9,5 L0,9 z"/></marker>
+        <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-fill active" d="M0,1 L9,5 L0,9 z"/></marker>
+        <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-line" d="M1,1 L9,5 L1,9"/></marker>
+        <marker id="arrow-open-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-line active" d="M1,1 L9,5 L1,9"/></marker>
+      </defs>
+      <g id="viewport"></g>
+    </svg>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-fit">Fit</button>
+    </div>
+    <section id="legend" class="legend" aria-label="Legend" hidden>
+      <h2>Legend</h2>
+      <ul class="legend-list">
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch kind-person" x="1" y="1" width="26" height="16" rx="6"/></svg>Person</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch kind-system" x="1" y="1" width="26" height="16" rx="4"/></svg>Software system</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch kind-container" x="1" y="1" width="26" height="16" rx="4"/></svg>Container</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch kind-component" x="1" y="1" width="26" height="16" rx="4"/></svg>Component</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch external" x="1" y="1" width="26" height="16" rx="4"/></svg>External, outside this codebase</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch inferred" x="1" y="1" width="26" height="16" rx="4"/></svg>Dashed border: inferred, not confirmed in code</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch stacked" x="5" y="5" width="22" height="12" rx="3"/><rect class="swatch kind-system" x="1" y="1" width="22" height="12" rx="3"/></svg>Stacked: double-click or double-tap to open</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><path class="swatch-shape" d="M3,5 A11,3.5 0 0 1 25,5 L25,13 A11,3.5 0 0 1 3,13 Z M3,5 A11,3.5 0 0 0 25,5"/></svg>Database</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch-shape" x="2" y="4" width="24" height="10" rx="5"/><path class="swatch-shape" d="M9,4 V14 M14,4 V14 M19,4 V14"/></svg>Queue</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch-shape" x="2" y="2" width="24" height="14" rx="2"/><path class="swatch-shape" d="M2,6 H26"/></svg>Web app</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><rect class="swatch-shape" x="9" y="1" width="10" height="16" rx="2"/><path class="swatch-shape" d="M12,14 H16"/></svg>Mobile app</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><path class="swatch-edge" d="M2,9 H24"/><path class="swatch-head" d="M20,5 L26,9 L20,13 z"/></svg>Calls or uses</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><path class="swatch-edge async" d="M2,9 H24"/><path class="swatch-head" d="M20,5 L26,9 L20,13 z"/></svg>Dashed line: asynchronous</li>
+        <li><svg viewBox="0 0 28 18" aria-hidden="true"><circle class="swatch-badge" cx="14" cy="9" r="8"/><text class="swatch-badge-text" x="14" y="12.5" text-anchor="middle">2</text></svg>Flow step number</li>
+      </ul>
+      <p class="legend-hint">Hover or focus a box for its summary. Click for details. Esc goes back up a level. In a busy view, hover a line or select a box to read its labels.</p>
+    </section>
+    <section id="flowbar" class="flowbar" aria-label="Flow" hidden>
+      <div class="flow-head">
+        <div class="flow-title">
+          <strong id="flow-name"></strong>
+          <span id="flow-count" class="flow-count"></span>
+        </div>
+        <div class="flow-controls">
+          <button type="button" id="step-prev" aria-label="Previous step">&lsaquo; Prev</button>
+          <button type="button" id="step-play" aria-label="Play the flow">Play</button>
+          <button type="button" id="step-next" aria-label="Next step">Next &rsaquo;</button>
+        </div>
+      </div>
+      <p id="step-text" class="step-text" aria-live="polite"></p>
+      <p id="step-sub" class="step-sub"></p>
+      <ol id="step-dots" class="step-dots" aria-label="Steps"></ol>
+    </section>
+    <aside id="panel" class="panel" aria-labelledby="panel-title" hidden>
+      <div class="panel-head">
+        <div class="panel-heading">
+          <div id="panel-chips" class="chips"></div>
+          <h2 id="panel-title"></h2>
+          <p id="panel-tech" class="panel-tech"></p>
+        </div>
+        <button type="button" id="panel-close" class="icon-button" aria-label="Close details">&times;</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <noscript><p class="noscript">This page needs JavaScript to draw the architecture diagram.</p></noscript>
+  </main>
+</div>
+<script type="application/json" id="c4-model">{{model}}</script>
+<script>
+{{vendor}}
+</script>
+<script>
+{{app}}
+</script>
+</body>
+</html>
