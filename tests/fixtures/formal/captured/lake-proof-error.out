@@ -1,0 +1,10 @@
+info: proof_error: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✖ [2/4] Building ProofError (169ms)
+error: ProofError.lean:1:33: Tactic `decide` proved that the proposition
+  1 = 2
+is false
+info: ProofError.lean:3:0: 'impossible' depends on axioms: [sorryAx]
+Some required targets logged failures:
+- ProofError
+error: build failed

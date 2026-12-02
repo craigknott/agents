@@ -1,0 +1,27 @@
+#!/bin/sh
+
+printf 'lake %s (in %s)\n' "$*" "$(pwd -P)" >>"${STUB_LOG:-/dev/null}"
+
+if [ -z "${STUB_LAKE:-}" ]; then
+  printf 'stub lake: no output configured\n' >&2
+  exit 99
+fi
+case "${STUB_LAKE}" in
+  /*) source_base=${STUB_LAKE} ;;
+  *) source_base="${STUB_CAPTURED:?}/${STUB_LAKE}" ;;
+esac
+cat "${source_base}.out"
+status=$(cat "${source_base}.exit")
+if [ "${status}" -eq 0 ]; then
+  find . -name .lake -prune -o -type f -name '*.lean' -print | while IFS= read -r source; do
+    module=${source#./}
+    module=${module%.lean}
+    [ "${module}" != lakefile ] || continue
+    case " ${STUB_LAKE_UNBUILT:-} " in
+      *" ${module} "*) continue ;;
+    esac
+    mkdir -p ".lake/build/lib/lean/$(dirname "${module}")"
+    : >".lake/build/lib/lean/${module}.olean"
+  done
+fi
+exit "${status}"

@@ -1,0 +1,8 @@
+info: proof_unknown: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✖ [2/4] Building ProofUnknown (171ms)
+error: ProofUnknown.lean:1:27: Unknown identifier `notDefined`
+info: ProofUnknown.lean:3:0: 'missing' depends on axioms: [sorryAx]
+Some required targets logged failures:
+- ProofUnknown
+error: build failed

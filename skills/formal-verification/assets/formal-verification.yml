@@ -1,0 +1,49 @@
+name: formal-verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache TLA+ and Alloy jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/formal-verification
+          key: formal-tools-${{ runner.os }}-${{ hashFiles('formal/verify.sh') }}
+
+      - name: Install Lean
+        if: ${{ hashFiles('formal/lean/lakefile.toml', 'formal/lean/lakefile.lean') != '' }}
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/lean
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      - name: Verify
+        run: sh formal/verify.sh

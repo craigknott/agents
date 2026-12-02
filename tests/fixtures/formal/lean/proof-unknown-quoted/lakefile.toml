@@ -1,0 +1,5 @@
+name = "proof_unknown_quoted"
+defaultTargets = ["ProofUnknownQuoted"]
+
+[[lean_lib]]
+name = "ProofUnknownQuoted"

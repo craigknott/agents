@@ -1,0 +1,2 @@
+00. check NoSelfLoop               0    1/1     SAT
+01. run   hasLink                  0    1/1     SAT

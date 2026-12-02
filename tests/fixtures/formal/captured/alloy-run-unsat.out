@@ -1,0 +1,4 @@
+00. check NoSelfLoop               0       UNSAT
+01. run   hasLink                  0       UNSAT expects=1
+Error
+  0. 'Run hasLink for 3 expect 1' was not satisfied against expectation

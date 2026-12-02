@@ -1,0 +1,7 @@
+info: proof_ok: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofOk (209ms)
+info: ProofOk.lean:21:0: 'sumTo_formula' depends on axioms: [propext, Quot.sound]
+info: ProofOk.lean:22:0: 'sumTo_ten' does not depend on any axioms
+info: ProofOk.lean:23:0: 'sumTo_mono' depends on axioms: [propext, Quot.sound]
+Build completed successfully (4 jobs).

@@ -1,0 +1,5 @@
+name = "proof_error"
+defaultTargets = ["ProofError"]
+
+[[lean_lib]]
+name = "ProofError"

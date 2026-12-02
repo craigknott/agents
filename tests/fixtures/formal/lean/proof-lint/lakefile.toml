@@ -1,0 +1,5 @@
+name = "proof_lint"
+defaultTargets = ["ProofLint"]
+
+[[lean_lib]]
+name = "ProofLint"

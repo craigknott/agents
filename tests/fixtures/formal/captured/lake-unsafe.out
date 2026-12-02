@@ -1,0 +1,5 @@
+info: proof_unsafe: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofUnsafe (175ms)
+info: ProofUnsafe.lean:11:0: 'sumTo_zero' does not depend on any axioms
+Build completed successfully (4 jobs).

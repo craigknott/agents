@@ -1,0 +1,19 @@
+#!/bin/sh
+
+printf 'curl %s\n' "$*" >>"${STUB_LOG:-/dev/null}"
+
+if [ -n "${STUB_CURL_FAIL:-}" ]; then
+  printf 'curl: (22) The requested URL returned error: 404\n' >&2
+  exit 22
+fi
+
+target=
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "-o" ]; then
+    target=$2
+    shift
+  fi
+  shift
+done
+
+printf '%s\n' "${STUB_CURL_BODY:-not a jar}" >"${target:?}"

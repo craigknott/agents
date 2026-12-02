@@ -1,0 +1,14 @@
+Error: Invariant NeverTwo is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+x = 0
+
+State 2: <Next line 7, col 9 to line 7, col 27 of module Term>
+x = 1
+
+State 3: <Next line 7, col 9 to line 7, col 27 of module Term>
+x = 2
+
+3 states generated, 3 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 3.
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 1 and the 95th percentile is 1).

@@ -1,0 +1,8 @@
+info: proof_sorry: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+⚠ [2/4] Building ProofSorry (173ms)
+warning: ProofSorry.lean:5:8: declaration uses `sorry`
+info: ProofSorry.lean:8:0: 'sumTo_formula' depends on axioms: [sorryAx]
+Some required targets logged failures:
+- ProofSorry
+error: build failed

@@ -1,0 +1,5 @@
+name = "proof_unknown"
+defaultTargets = ["ProofUnknown"]
+
+[[lean_lib]]
+name = "ProofUnknown"

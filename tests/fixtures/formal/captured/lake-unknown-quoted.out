@@ -1,0 +1,8 @@
+info: proof_unknown_quoted: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✖ [2/4] Building ProofUnknownQuoted (1.4s)
+error: ProofUnknownQuoted.lean:1:27: Unknown identifier `«could not prove»`
+info: ProofUnknownQuoted.lean:3:0: 'missing' depends on axioms: [sorryAx]
+Some required targets logged failures:
+- ProofUnknownQuoted
+error: build failed

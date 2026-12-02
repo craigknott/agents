@@ -1,0 +1,5 @@
+info: proof_unaudited: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofUnaudited (174ms)
+info: ProofUnaudited.lean:5:0: 'checked' does not depend on any axioms
+Build completed successfully (4 jobs).

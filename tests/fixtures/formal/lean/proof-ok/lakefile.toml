@@ -1,0 +1,5 @@
+name = "proof_ok"
+defaultTargets = ["ProofOk"]
+
+[[lean_lib]]
+name = "ProofOk"

@@ -1,0 +1,5 @@
+name = "proof_unsafe"
+defaultTargets = ["ProofUnsafe"]
+
+[[lean_lib]]
+name = "ProofUnsafe"

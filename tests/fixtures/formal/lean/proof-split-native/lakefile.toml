@@ -1,0 +1,5 @@
+name = "proof_split_native"
+defaultTargets = ["ProofSplitNative"]
+
+[[lean_lib]]
+name = "ProofSplitNative"

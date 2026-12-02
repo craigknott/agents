@@ -1,0 +1,4 @@
+00. check NoSelfLoop               0    1/1     SAT expects=0
+01. run   hasLink                  0    1/1     SAT
+Error
+  0. 'Check NoSelfLoop for 5 expect 0' was satisfied against expectation

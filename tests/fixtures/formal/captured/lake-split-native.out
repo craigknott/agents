@@ -1,0 +1,5 @@
+info: proof_split_native: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofSplitNative (185ms)
+info: ProofSplitNative.lean:7:0: 'checked' does not depend on any axioms
+Build completed successfully (4 jobs).

@@ -1,0 +1,17 @@
+Error: Invariant NobodyCritical is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ owner = NoOwner
+/\ pc = (p1 :> "idle" @@ p2 :> "idle")
+
+State 2: <Request line 13, col 15 to line 15, col 32 of module Lock>
+/\ owner = NoOwner
+/\ pc = (p1 :> "wait" @@ p2 :> "idle")
+
+State 3: <Acquire line 17, col 15 to line 20, col 48 of module Lock>
+/\ owner = p1
+/\ pc = (p1 :> "crit" @@ p2 :> "idle")
+
+7 states generated, 7 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 2 (minimum is 2, the maximum 2 and the 95th percentile is 2).

@@ -1,0 +1,8 @@
+[main] ERROR alloy - excuting sub command CLI:exec error Syntax error in alloy/Broken.als at line 2 column 1:
+There are 1 possible tokens that can appear here:
+} 
+Syntax error in alloy/Broken.als at line 2 column 1:
+There are 1 possible tokens that can appear here:
+} 
+Error
+  0. [CompParser.syntax_error] executing CLI:exec

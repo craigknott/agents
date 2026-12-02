@@ -1,0 +1,7 @@
+00. run   allSubsets           !Type error in alloy/ChainHigherOrder.als at line 5 column 23:
+Analysis cannot be performed since it requires higher-order quantification that could not be skolemized.
+00. check NoSelfLoop               0    1/1     SAT expects=0
+Errors
+  0. [TranslateAlloyToKodkod.execute_commandFromBook] command allSubsets could not be solved: Type error in alloy/ChainHigherOrder.als at line 5 column 23:
+Analysis cannot be performed since it requires higher-order quantification that could not be skolemized.
+  1. 'Check NoSelfLoop for 5 expect 0' was satisfied against expectation

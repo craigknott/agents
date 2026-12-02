@@ -1,0 +1,5 @@
+name = "proof_unaudited"
+defaultTargets = ["ProofUnaudited"]
+
+[[lean_lib]]
+name = "ProofUnaudited"

@@ -1,0 +1,5 @@
+info: proof_axiom_unaudited: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofAxiomUnaudited (318ms)
+info: ProofAxiomUnaudited.lean:11:0: 'sumTo_zero' does not depend on any axioms
+Build completed successfully (4 jobs).

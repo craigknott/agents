@@ -1,0 +1,5 @@
+name = "proof_syntax"
+defaultTargets = ["ProofSyntax"]
+
+[[lean_lib]]
+name = "ProofSyntax"

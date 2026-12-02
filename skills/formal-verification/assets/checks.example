@@ -1,0 +1,4 @@
+tla formal/tla/Spec.tla pass
+tla formal/tla/Spec.tla violation formal/tla/SpecWitness.cfg
+alloy formal/alloy/Model.als pass
+lean formal/lean pass

@@ -1,0 +1,5 @@
+info: proof_axiom: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+ℹ [2/4] Built ProofAxiom (174ms)
+info: ProofAxiom.lean:9:0: 'sumTo_formula' depends on axioms: [sumTo_trusted]
+Build completed successfully (4 jobs).

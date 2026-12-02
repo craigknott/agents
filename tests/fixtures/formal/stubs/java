@@ -1,0 +1,34 @@
+#!/bin/sh
+
+printf 'java %s\n' "$*" >>"${STUB_LOG:-/dev/null}"
+
+emit() {
+  if [ -z "$1" ]; then
+    printf 'stub java: no output configured for: %s\n' "$*" >&2
+    exit 99
+  fi
+  case "$1" in
+    /*) source_base=$1 ;;
+    *) source_base="${STUB_CAPTURED:?}/$1" ;;
+  esac
+  cat "${source_base}.out"
+  exit "$(cat "${source_base}.exit")"
+}
+
+case "$*" in
+  *-version*)
+    case "${STUB_JAVA_VERSION:-java21}" in
+      java21) printf 'openjdk version "21.0.13.1" 2026-11-17 LTS\n' >&2 ;;
+      java17) printf 'openjdk version "17.0.12" 2024-07-16\n' >&2 ;;
+      java11) printf 'openjdk version "11.0.24" 2024-07-16\n' >&2 ;;
+      java8) printf 'java version "1.8.0_402"\n' >&2 ;;
+    esac
+    ;;
+  *tla2sany.SANY*) emit "${STUB_SANY:-}" ;;
+  *tlc2.TLC*) emit "${STUB_TLC:-}" ;;
+  *" exec "*) emit "${STUB_ALLOY:-}" ;;
+  *)
+    printf 'stub java: unexpected arguments: %s\n' "$*" >&2
+    exit 98
+    ;;
+esac

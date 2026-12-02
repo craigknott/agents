@@ -1,0 +1,7 @@
+info: proof_comment: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✖ [2/4] Building ProofComment (174ms)
+error: ProofComment.lean:6:0: unterminated comment
+Some required targets logged failures:
+- ProofComment
+error: build failed

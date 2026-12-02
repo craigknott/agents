@@ -1,0 +1,2 @@
+Error: Evaluating assumption line 4, col 8 to line 4, col 21 of module AssumeEval failed.
+The second argument of \div is 0.

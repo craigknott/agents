@@ -1,0 +1,5 @@
+name = "proof_comment"
+defaultTargets = ["ProofComment"]
+
+[[lean_lib]]
+name = "ProofComment"

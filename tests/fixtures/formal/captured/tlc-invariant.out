@@ -1,0 +1,25 @@
+Error: Invariant MutualExclusion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ owner = NoOwner
+/\ pc = (p1 :> "idle" @@ p2 :> "idle")
+
+State 2: <Request line 13, col 15 to line 15, col 32 of module LockBug>
+/\ owner = NoOwner
+/\ pc = (p1 :> "wait" @@ p2 :> "idle")
+
+State 3: <Request line 13, col 15 to line 15, col 32 of module LockBug>
+/\ owner = NoOwner
+/\ pc = (p1 :> "wait" @@ p2 :> "wait")
+
+State 4: <Acquire line 17, col 15 to line 19, col 48 of module LockBug>
+/\ owner = p2
+/\ pc = (p1 :> "wait" @@ p2 :> "crit")
+
+State 5: <Acquire line 17, col 15 to line 19, col 48 of module LockBug>
+/\ owner = p1
+/\ pc = (p1 :> "crit" @@ p2 :> "crit")
+
+16 states generated, 10 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).
