@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Shared helpers for the installers. Source this file; it does not run on its own.
 
 # Moves a file into the backup directory under a timestamped name, so it is never lost.

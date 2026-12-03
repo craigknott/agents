@@ -37,7 +37,6 @@ done
 
 full_path="${stub_bin}:${PATH}"
 limited_path="${limited_bin}"
-limited_with_stubs="${stub_bin}:${limited_bin}"
 no_java_stubs="${work}/no-java-stubs"
 mkdir -p "${no_java_stubs}"
 ln -s "${stub_bin}/lake" "${no_java_stubs}/lake"
@@ -1087,17 +1086,15 @@ expect_rc 1
 expect_out "$(status_line FAIL lean formal/lean/proof-error pass)"
 expect_out 'Tactic `decide` proved'
 
-for capture in lake-lint; do
-  for row_expect in violation pass; do
-    new_case "lean linter warning alone fails a ${row_expect} row and is not a violation"
-    manifest "lean formal/lean/proof-lint ${row_expect}"
-    extra_env="STUB_LAKE=${capture}"
-    run_runner
-    expect_rc 1
-    expect_out "$(status_line FAIL lean formal/lean/proof-lint "${row_expect}")"
-    expect_out 'is not explicitly referenced'
-    expect_no_out '^PASS'
-  done
+for row_expect in violation pass; do
+  new_case "lean linter warning alone fails a ${row_expect} row and is not a violation"
+  manifest "lean formal/lean/proof-lint ${row_expect}"
+  extra_env="STUB_LAKE=lake-lint"
+  run_runner
+  expect_rc 1
+  expect_out "$(status_line FAIL lean formal/lean/proof-lint "${row_expect}")"
+  expect_out 'is not explicitly referenced'
+  expect_no_out '^PASS'
 done
 
 for variant in newline line-comment block-comment blank-lines; do

@@ -1,0 +1,68 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Check shell syntax
+        run: |
+          for f in scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh; do
+            sh -n "$f"
+          done
+
+      - name: Run tests
+        run: |
+          status=0
+          for t in tests/*.sh; do
+            echo "::group::$t"
+            sh "$t" || { echo "::error::$t failed"; status=1; }
+            echo "::endgroup::"
+          done
+          exit "$status"
+
+      - name: Check whitespace
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Run shellcheck
+        run: |
+          shellcheck --version
+          shellcheck -S warning scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh tests/fixtures/formal/stubs/*
+
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color .github/workflows/check.yml skills/formal-verification/assets/formal-verification.yml
