@@ -353,7 +353,7 @@ button {
   --kind-fill: var(--system-fill);
 }
 
-.node:focus {
+.node .focus-ring:focus {
   outline: none;
 }
 
@@ -448,7 +448,7 @@ button {
   opacity: 0;
 }
 
-.node:focus-visible .focus-ring,
+.node .focus-ring:focus-visible,
 .node.selected .focus-ring {
   opacity: 1;
 }

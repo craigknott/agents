@@ -209,6 +209,10 @@ function nodeLabel(el) {
   return parts.filter(Boolean).join(' ');
 }
 
+function focusNode(node) {
+  node.g.querySelector('.focus-ring')?.focus({ preventScroll: true });
+}
+
 function kindClasses(el, base) {
   const classes = [base, `kind-${el.kind}`];
   if (el.external) classes.push('external');
@@ -222,9 +226,6 @@ function drawNode(geo, cx, cy) {
     class: kindClasses(el, 'node'),
     transform: `translate(${round(cx - geo.w / 2)},${round(cy - geo.h / 2)})`,
     'data-node': geo.id,
-    tabindex: '0',
-    role: 'button',
-    'aria-label': nodeLabel(el),
   });
   if (geo.more) g.append(s('path', { class: 'stack', d: shapePath(geo, 6, 6) }));
   g.append(s('path', { class: 'box', d: shapePath(geo) }));
@@ -240,7 +241,19 @@ function drawNode(geo, cx, cy) {
   geo.descLines.forEach((line, i) => g.append(s('text', { class: 'desc', x: PAD, y: round(geo.descY + i * 16.5), text: line })));
   if (geo.more) g.append(s('text', { class: 'more', x: PAD, y: geo.moreY, text: geo.more }));
   const extra = geo.more ? 6 : 0;
-  g.append(s('rect', { class: 'focus-ring', x: -5, y: -5, width: geo.w + 10 + extra, height: geo.h + 10 + extra, rx: 14 }));
+  g.append(
+    s('rect', {
+      class: 'focus-ring',
+      x: -5,
+      y: -5,
+      width: geo.w + 10 + extra,
+      height: geo.h + 10 + extra,
+      rx: 14,
+      tabindex: '0',
+      role: 'button',
+      'aria-label': nodeLabel(el),
+    }),
+  );
   return g;
 }
 
@@ -998,7 +1011,10 @@ function renderElementPanel(id) {
   if (el.facts) body.push(factsList(el.facts));
   if (el.confidence === 'inferred') body.push(h('p', { class: 'notice', text: 'Inferred from indirect evidence; not confirmed in the code.' }));
   if (hasChildren(index, id)) {
-    body.push(h('button', { type: 'button', class: 'primary', text: `Open ${childLabel(id)} ›`, onclick: () => drill(id) }));
+    body.push(h('button', { type: 'button', class: 'primary', text: `Open ${childLabel(id)} ›`, onclick: () => {
+      focusFirstNode = true;
+      drill(id);
+    } }));
   }
   const relations = relationRows(id);
   if (relations.length) body.push(section('Relationships', relations.length, collapsibleList(relations, relationRow, { plain: true, limit: 5 }), true));
@@ -1102,12 +1118,14 @@ function update() {
   if (pendingFocus) {
     const node = rendered.nodes?.get(pendingFocus);
     pendingFocus = null;
-    if (node) node.g.focus({ preventScroll: true });
+    if (node) focusNode(node);
+    else dom.canvas.focus({ preventScroll: true });
   }
   if (focusFirstNode) {
     focusFirstNode = false;
     const first = rendered.nodes?.values().next().value;
-    if (first) first.g.focus({ preventScroll: true });
+    if (first) focusNode(first);
+    else dom.canvas.focus({ preventScroll: true });
   }
 }
 
@@ -1371,7 +1389,7 @@ dom.canvas.addEventListener(
 
 dom.canvas.addEventListener('focusin', (e) => {
   const node = e.target.closest?.('[data-node]');
-  if (node && node.matches(':focus-visible')) showTooltip(`node|${node.getAttribute('data-node')}`, node.getBoundingClientRect());
+  if (node && e.target.matches(':focus-visible')) showTooltip(`node|${node.getAttribute('data-node')}`, node.getBoundingClientRect());
 });
 
 dom.canvas.addEventListener('focusout', () => hideTooltip());
@@ -1455,7 +1473,10 @@ dom.labelsToggle.addEventListener('click', () => navigate({ labels: !state.label
 dom.zoomIn.addEventListener('click', () => zoomCenter(1.25));
 dom.zoomOut.addEventListener('click', () => zoomCenter(1 / 1.25));
 dom.zoomFit.addEventListener('click', () => fit(true));
-dom.panelClose.addEventListener('click', () => select(null));
+dom.panelClose.addEventListener('click', () => {
+  pendingFocus = state.selected;
+  select(null);
+});
 dom.stepPrev.addEventListener('click', () => {
   stopPlay();
   goToSegment(segmentIndex(currentSegments()) - 1);
