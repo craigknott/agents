@@ -608,7 +608,7 @@ scan_lean_sources() {
       from = j
       while (j <= len) {
         c = substr(text, j, 1)
-        if (c ~ /[[:space:]]/ || index("(){}[]:,", c) > 0) { break }
+        if (c ~ /[[:space:]]/ || index("(){" "}[]:,", c) > 0) { break }
         j++
       }
       return substr(text, from, j - from)
