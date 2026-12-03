@@ -142,7 +142,13 @@ Run the checks after changing the pack:
 for f in scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh; do sh -n "$f"; done
 for t in tests/*.sh; do sh "$t"; done
 git diff --check
+shellcheck -S warning scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh tests/fixtures/formal/stubs/*
+actionlint .github/workflows/check.yml skills/formal-verification/assets/formal-verification.yml
 ```
+
+[`check.yml`](.github/workflows/check.yml) runs these on Ubuntu and macOS for every push to `main` and every pull
+request. `.shellcheckrc` disables SC1007, because `CDPATH= cd` is intentional. CI has no Codex models cache, so the
+Codex half of `tests/models.sh` runs only locally.
 
 `tests/models.sh` checks that every pinned Codex model is offered by the local Codex CLI (`models_cache.json`), and that
 Claude models are valid aliases or IDs. `tests/role-parity.sh` checks that each shared role has the same name and
