@@ -10,8 +10,8 @@ The two most important topics are:
 
 - [Verification contract](instructions/workflow.md#verification-contract) — define done, the oracle, and the baseline
   before editing, so agents can work and check themselves unattended.
-- [Delegation](instructions/delegation.md) — role routing across Claude and Codex models, effort levels by risk, and
-  cross-provider review.
+- [Delegation](instructions/delegation.md) — role routing across Claude, Codex, and Gemini models, effort levels by
+  risk, and cross-provider review.
 
 The routing is a workload policy, not a benchmark result. Compare task outcomes, latency, and usage before retuning
 effort or routing.
@@ -64,26 +64,30 @@ task matches, even when the user does not name it. `tests/skills.sh` fails when 
 
 ### Roles
 
-| Role | Claude | Codex | Writes |
-|---|---|---|---|
-| `scout` | Haiku medium | `gpt-6-luna` high | no |
-| `explorer` | Sonnet medium | `gpt-6.2-sol` medium | no |
-| `worker` | Sonnet medium | `gpt-6.2-sol` medium | yes |
-| `deep_worker` | Fable xhigh | `gpt-6.2-astra` xhigh | yes |
-| `reviewer` | Opus high | `gpt-6.2-sol` high | no |
-| `deep_reviewer` | Fable high | `gpt-6.2-astra` high | no |
-| `docs_researcher` | — | `gpt-6.2-sol` medium | no |
+| Role | Claude | Codex | Gemini | Writes |
+|---|---|---|---|---|
+| `scout` | Haiku medium | `gpt-6-luna` high | `gemini-4-neon` low | no |
+| `explorer` | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium | no |
+| `worker` | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium | yes |
+| `deep_worker` | Fable xhigh | `gpt-6.2-astra` xhigh | `gemini-4-carbon` high | yes |
+| `reviewer` | Opus high | `gpt-6.2-sol` high | `gemini-4-neon` high | no |
+| `deep_reviewer` | Fable high | `gpt-6.2-astra` high | `gemini-4-carbon` high | no |
+| `docs_researcher` | — | `gpt-6.2-sol` medium | — | no |
 
-Role files pin model and effort independently of the configured child defaults.
-[Delegation](instructions/delegation.md#effort) says when a task runs above its role's pinned effort. Native subagents
-inherit the parent session's permissions. Codex ignores `sandbox_mode` in a role file and keeps the parent's sandbox,
-so its read-only roles rely on their instructions, and its writing roles can write only when the parent can
+Claude and Codex role files pin model and effort independently of the configured child defaults. Gemini subagents do not
+ship separate role files here; apply the role instructions and pin `gemini-4-neon` or `gemini-4-carbon` with
+`thought_level` through the active harness's delegation tool. [Delegation](instructions/delegation.md#routing) defines
+the `gemini-4-neon`/`gemini-4-carbon`-only restriction (no Hydrogen or orchestrator subagent pins) and selective
+Google-ecosystem and Google Cloud review guidance, and [Effort](instructions/delegation.md#effort) says when a task runs
+above its role's pinned effort. Native subagents inherit the parent session's permissions. Codex ignores
+`sandbox_mode` in a role file and keeps the parent's sandbox, so its read-only roles rely on their instructions, and its
+writing roles can write only when the parent can
 ([subagent sandbox controls](https://learn.chatgpt.com/docs/agent-configuration/subagents#approvals-and-sandbox-controls)).
 Native Claude read-only roles block the edit tools but keep Bash so reviewers can rerun checks.
 
 ### Cross-provider delegation
 
-This pack ships no cross-provider tooling. Agents reach the other provider through the active harness's own delegation
+This pack ships no cross-provider tooling. Agents reach another provider through the active harness's own delegation
 mechanism, such as T3 Code's. [instructions/delegation.md](instructions/delegation.md#cross-provider-review) says when
 a cross-provider review is needed and what its brief must contain. In a harness without such a mechanism, agents use a
 same-provider reviewer and say so in the report.
@@ -152,8 +156,9 @@ Codex half of `tests/models.sh` runs only locally.
 
 `tests/models.sh` checks that every pinned Codex model is offered by the local Codex CLI (`models_cache.json`), and that
 Claude models are valid aliases or IDs. `tests/role-parity.sh` checks that each shared role has the same name and
-instructions on both platforms. `tests/routing-tables.sh` checks that the routing tables in this file and in
-`instructions/delegation.md` show the model and effort that each role file pins. `tests/skills.sh` checks each skill's
+instructions on both platforms. `tests/routing-tables.sh` checks that the routing tables in this file and in `instructions/delegation.md` show the model
+and effort that each Claude and Codex role file pins, and keep the Gemini (`gemini-4-neon` and `gemini-4-carbon`)
+routing column valid and matching across both files. `tests/skills.sh` checks each skill's
 frontmatter, the bundled files its `SKILL.md` refers to, and its line in the Skills section of `AGENTS.md`.
 `tests/c4-architecture.sh` tests the C4 model validator and page builder with Node. `tests/formal-verification.sh`
 tests the formal verification runner against stubs that replay the real tools' output, so it runs offline. The other

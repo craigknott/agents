@@ -40,6 +40,41 @@ check_cell() {
   fi
 }
 
+listed_roles() {
+  awk '
+    {
+      line = $0
+      sub(/^[[:space:]]*\|?[[:space:]]*/, "", line)
+      sub(/[[:space:]]*\|?[[:space:]]*$/, "", line)
+      n = split(line, cols, /[[:space:]]*\|[[:space:]]*/)
+    }
+    cols[1] == "Role" { in_table = 1; next }
+    in_table && !/\|/ { in_table = 0; next }
+    in_table && cols[1] ~ /^:?-+:?$/ { next }
+    in_table && n >= 2 && cols[1] != "" {
+      role = cols[1]
+      gsub(/^`|`$/, "", role)
+      print role
+    }' "${repo_root}/$1"
+}
+
+check_gemini_cell() {
+  delegation_gemini=$(shown_cells instructions/delegation.md "$1" Gemini)
+  case ${delegation_gemini} in
+    '[`gemini-4-neon` low]' | '[`gemini-4-neon` medium]' | '[`gemini-4-neon` high]' | '[`gemini-4-neon` xhigh]' | \
+    '[`gemini-4-carbon` low]' | '[`gemini-4-carbon` medium]' | '[`gemini-4-carbon` high]')
+      gemini_value=${delegation_gemini#\[}
+      gemini_value=${gemini_value%\]}
+      check_cell README.md "$1" Gemini "${gemini_value}"
+      ;;
+    *)
+      printf 'instructions/delegation.md: the Gemini column for %s shows %s, expected gemini-4-neon (low|medium|high|xhigh) or gemini-4-carbon (low|medium|high)\n' \
+        "$1" "$(printf '%s' "${delegation_gemini}" | tr '\n' ' ')" >&2
+      failed=1
+      ;;
+  esac
+}
+
 for codex_role in "${repo_root}"/codex/agents/*.toml; do
   role=$(basename "${codex_role}" .toml)
   claude_role="${repo_root}/claude/agents/${role}.md"
@@ -53,7 +88,21 @@ for codex_role in "${repo_root}"/codex/agents/*.toml; do
       continue
     fi
     check_cell "${doc}" "${role}" Codex "$(codex_cell "${codex_role}")"
-    [ ! -f "${claude_role}" ] || check_cell "${doc}" "${role}" Claude "$(claude_cell "${claude_role}")"
+    if [ -f "${claude_role}" ]; then
+      check_cell "${doc}" "${role}" Claude "$(claude_cell "${claude_role}")"
+    else
+      check_cell "${doc}" "${role}" Gemini '—'
+    fi
+  done
+  [ ! -f "${claude_role}" ] || check_gemini_cell "${role}"
+done
+
+for doc in instructions/delegation.md README.md; do
+  for role in $(listed_roles "${doc}"); do
+    if [ ! -f "${repo_root}/codex/agents/${role}.toml" ] && [ ! -f "${repo_root}/claude/agents/${role}.md" ]; then
+      printf '%s: routing table lists unknown role %s\n' "${doc}" "${role}" >&2
+      failed=1
+    fi
   done
 done
 

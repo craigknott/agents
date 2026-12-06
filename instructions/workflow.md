@@ -54,7 +54,7 @@ Before editing on any non-trivial task, define this contract and keep it current
    check fails three times after different fixes, stop patching and re-diagnose the cause. Do not change, skip, or
    mock away a failing check to make it pass. Change a check only when the check itself is wrong, and report that
    with the reason.
-8. **Independent check:** for medium or high risk, ask a reviewer from the other model family to check the request,
+8. **Independent check:** for medium or high risk, ask a reviewer from a different model family to check the request,
    its assumptions, the contract, and the diff. For high risk, also get the request and the contract reviewed before
    you edit. A change that you make after the review, such as a fix for a finding, is unreviewed. Set its risk level
    on its own. For medium or high risk, send it back to the same reviewer role for a re-check. For low risk, verify

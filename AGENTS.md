@@ -41,8 +41,8 @@ Claude Code, use the Skill tool; elsewhere, read the `SKILL.md`.
   assess results.
 - `~/.agents/instructions/workflow.md` — Repository discovery, request assumptions, risk levels, the verification
   contract, implementation design, reuse, coding style, and validation.
-- `~/.agents/instructions/delegation.md` — When to delegate, role and model routing across Claude and Codex, effort
-  levels for delegated work, and cross-provider review.
+- `~/.agents/instructions/delegation.md` — When to delegate, role and model routing across Claude, Codex, and Gemini,
+  effort levels for delegated work, and cross-provider review.
 - `~/.agents/instructions/package-managers.md` — Package-manager selection and dependency changes.
 - `~/.agents/instructions/code-review.md` — Reviews, findings, and checking the stated risk.
 - `~/.agents/instructions/git-and-pr.md` — Branches, commits, pushes, pull requests, stacks, verification evidence,
