@@ -61,7 +61,8 @@ Before editing on any non-trivial task, define this contract and keep it current
    it yourself and report it as not re-checked. A task gets at most two re-checks after the first review. When the
    second one still asks for a change, fix or decline each finding and verify each fix yourself. Do not start a third
    re-check: report those fixes as not re-checked, and do not describe the change as fully reviewed. Follow
-   `~/.agents/instructions/delegation.md`.
+   `~/.agents/instructions/delegation.md`, and verify findings before acting on them as
+   `~/.agents/instructions/code-review.md` describes.
 9. **Report:** give the outcome, then the assumptions you acted on, each with its evidence or reason, so the user can
    correct one without reading the diff. Then give each criterion with its evidence (command and result, or a
    screenshot or recording of the running system), and state what stayed unverified. When the change was reviewed,
