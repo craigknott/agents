@@ -74,6 +74,39 @@ If no oracle exists, say so before you start. Build the smallest one that works,
 documented verification command, take it from CI or the manifests and propose a `## Verify` section for its
 `AGENTS.md`.
 
+## Deterministic Tooling
+
+A script that answers a question the same way every time is cheaper and more reliable than a model that answers it
+again. Watch for work that a script could do, and close the gap with the smallest deterministic tool.
+
+Each of these is a tooling gap:
+
+- Sustained work starts in a repository that has no single committed command for every required check, or whose CI
+  does not run that command.
+- A required check cannot run where the work happens: locally, in a delegated checkout, or in CI.
+- A check passes or fails depending on machine load or timing.
+- You repeat a manual verification step, or write the same throwaway script, a second time.
+- The same class of review finding appears a second time, or reviewers find a class of bug that the tests missed.
+- A brief or review restates a rule that a hook, lint rule, or analyzer could enforce.
+- An agent spends turns waiting on, restarting, or recovering a long job.
+
+When you find one:
+
+- Name the tool, what it replaces, and what it costs, in your report, even when you build nothing.
+- Build the smallest version when the task's oracle needs it, or when the user or the repository's instructions ask
+  for tooling work, and it stays in the repository's tracked files and you can verify it now. Deliver it as its own
+  change with its own verification contract. Show once that it fails on a planted defect, and add it to the
+  repository's `## Verify` section.
+- Otherwise propose it, and keep the task's diff to the task.
+- Propose, and do not do, anything that installs or starts a persistent service, spends money or usage, changes CI
+  configuration or repository settings that the task did not ask for, touches another machine, or changes how every
+  agent works, such as a new MCP server or global configuration. Continue the task without it.
+- A skill or instruction that governs the tool keeps its own gates, such as a confirmation step. When it calls for a
+  CI change that the task did not ask for, propose that change instead of making it.
+- A delegated child reports the gap and does not build the tool.
+
+The `deterministic-tooling` skill has a catalogue of common gaps and the tools that close them.
+
 ## Backward Compatibility
 
 - Preserve existing public contracts unless the requested outcome requires changing them. Infer routine compatibility

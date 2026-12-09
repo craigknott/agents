@@ -6,6 +6,10 @@ Use when delegating work to subagents, other models, or another provider's agent
   permits it. Do small lookups and checks yourself.
 - Give each child a complete brief: goal, scope, files to read, what is already ruled out, the verification contract
   from `~/.agents/instructions/workflow.md`, and the expected output. The brief is all the context a child has.
+- Ask each implementer and reviewer to end its report with the deterministic check that would have caught its problem
+  or saved its manual work, or "none". List these lines in your own report, and act on them as Deterministic Tooling
+  in `~/.agents/instructions/workflow.md` describes. Add them to an issue tracker or task ledger only when the project
+  keeps one for this.
 - Avoid duplicate assignments. Treat child results as claims; verify them before integration.
 - A delegated child does the work itself. It never delegates further.
 
@@ -69,6 +73,8 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
   current provider.
 - Only `worker` and `deep_worker` may write, so give each one its own worktree or a clean scope. Calls can take
   several minutes; run them in the background when the harness supports it.
+- Before you dispatch, prepare each child's checkout so that it can run the contract's checks, and confirm that the
+  machine and provider usage the job needs are available. A check that still cannot run there is a tooling gap.
 - Treat a delegation that fails, times out, or returns no output as **not done**, never as "no findings". Report it
   and retry or proceed without it.
 

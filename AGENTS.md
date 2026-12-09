@@ -20,6 +20,10 @@ in `~/.agents/instructions/workflow.md`, before editing. A change is trivial onl
 obvious check proves it, such as a typo or formatting fix. Keep the contract in your plan or delegated brief; never
 write task details into these instruction files.
 
+While you work, look for costs that deterministic tooling would remove, such as checks run by hand, repeated review
+findings, or flaky results, and build or propose that tooling as Deterministic Tooling in
+`~/.agents/instructions/workflow.md` describes.
+
 In every response, lead with the answer or outcome, separate observed facts from assumptions, and state what you did
 not verify. `~/.agents/instructions/communication.md` has the full writing guidance.
 
@@ -34,13 +38,16 @@ Claude Code, use the Skill tool; elsewhere, read the `SKILL.md`.
 - `formal-verification` — The user asks to formally verify, model check, or prove a design or algorithm, or names
   TLA+, Alloy, or Lean. Also when high-risk work, or a request to make sure such work is correct, depends on
   concurrency, ordering, retries, locks, protocols, or invariants that tests cannot exhaust.
+- `deterministic-tooling` — The user wants to improve a project's development loop, tooling, verify command, CI, or
+  agent efficiency. Also when sustained work starts in a repository, or when work hits a tooling gap that
+  `~/.agents/instructions/workflow.md` lists, such as a check that cannot run where the work happens.
 
 ## Topics
 
 - `~/.agents/instructions/communication.md` — Clear writing and choosing formats that help the user understand and
   assess results.
 - `~/.agents/instructions/workflow.md` — Repository discovery, request assumptions, risk levels, the verification
-  contract, implementation design, reuse, coding style, and validation.
+  contract, deterministic tooling, implementation design, reuse, coding style, and validation.
 - `~/.agents/instructions/delegation.md` — When to delegate, role and model routing across Claude, Codex, and Gemini,
   effort levels for delegated work, and cross-provider review.
 - `~/.agents/instructions/package-managers.md` — Package-manager selection and dependency changes.

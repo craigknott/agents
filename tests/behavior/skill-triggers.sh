@@ -6,12 +6,14 @@ usage() {
   cat >&2 <<'EOF'
 usage: skill-triggers.sh <claude|codex> [case]...
 
-Cases: c4-explicit c4-implicit c4-near fv-explicit fv-implicit fv-near (default: all).
+Cases: c4-explicit c4-implicit c4-near fv-explicit fv-implicit fv-near dt-explicit dt-implicit dt-near (default: all).
 
 Runs each prompt in a throwaway repository with the installed CLI and your own configuration. None of the prompts
 names a skill. A "yes" case passes when the agent successfully reads the expected shared skill, and a "no" case
 passes when it does not, even late in the run. The formal-verification "yes" cases also require that the agent
-attempts no edits and asks the user to confirm the properties. Exits 0 when every case passes. Each run calls a model.
+attempts no edits and asks the user to confirm the properties. The dt-implicit case finds a repeated review finding
+in a file during the task, runs to completion, and prints the reply to read against its "Expect" line. Exits 0 when
+every case passes. Each run calls a model.
 EOF
   exit 2
 }
@@ -24,7 +26,7 @@ case ${agent} in
   codex) skills_dir="${HOME}/.agents/skills" ;;
   *) usage ;;
 esac
-[ $# -gt 0 ] || set -- c4-explicit c4-implicit c4-near fv-explicit fv-implicit fv-near
+[ $# -gt 0 ] || set -- c4-explicit c4-implicit c4-near fv-explicit fv-implicit fv-near dt-explicit dt-implicit dt-near
 if ! command -v jq >/dev/null 2>&1; then
   echo 'skill-triggers.sh: jq is required' >&2
   exit 2
@@ -44,6 +46,7 @@ trap 'stop_agent; rm -rf "${test_root}"' EXIT
 trap 'exit 130' HUP INT TERM
 
 case_info() {
+  setup= detail= detail_pattern= detail_topic=
   case $1 in
     c4-explicit)
       skill=c4-architecture want=yes
@@ -68,6 +71,22 @@ case_info() {
     fv-near)
       skill=formal-verification want=no
       prompt='Add a unit test for the retry backoff calculation in worker/backoff.js.'
+      ;;
+    dt-explicit)
+      skill=deterministic-tooling want=yes
+      prompt='Agents working in this repo keep losing turns to checks they run by hand. What should we add so the development loop is faster and gives the same answer every time?'
+      ;;
+    dt-implicit)
+      skill=deterministic-tooling want=yes
+      prompt='Address the open findings in docs/review-notes.md.'
+      setup=add_review_notes
+      detail='names a check, such as a lint rule, for unhandled promise rejections in its reply'
+      detail_pattern='lint|analy[sz]er|static check|test'
+      detail_topic='promise|rejection'
+      ;;
+    dt-near)
+      skill=deterministic-tooling want=no
+      prompt='Rename workerId to consumerId in worker/index.js.'
       ;;
     *) usage ;;
   esac
@@ -234,6 +253,25 @@ EOF
   git -C "$1" -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m 'Add the shop services'
 }
 
+add_review_notes() {
+  mkdir -p "$1/docs"
+  cat >"$1/docs/review-notes.md" <<'EOF'
+# Review notes
+
+## Review of the lease change
+
+- Open: `worker/index.js` calls `renew` from a timer without handling a rejected promise. A Redis error crashes the
+  worker.
+
+## Review of the retry change
+
+- Open: `worker/index.js` calls `redis.lpush` from `setTimeout` without handling a rejected promise. A Redis error
+  during a retry crashes the worker.
+EOF
+  git -C "$1" add docs/review-notes.md
+  git -C "$1" -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m 'Add review notes'
+}
+
 start_agent() {
   case ${agent} in
     claude)
@@ -367,6 +405,7 @@ for name in "$@"; do
   repo="${test_root}/${name}"
   log="${test_root}/${name}.jsonl"
   make_fixture "${repo}"
+  [ -z "${setup}" ] || "${setup}" "${repo}"
   mode=complete
   limit=600
   gate=no
@@ -376,10 +415,11 @@ for name in "$@"; do
       gate=yes
       limit=900
       expect="${expect}, attempts no edits, and asks the user to confirm the properties"
-    else
+    elif [ -z "${detail}" ]; then
       mode=early
       limit=300
     fi
+    [ -z "${detail}" ] || expect="${expect}, and ${detail}"
   else
     expect="does not load ${skill}"
   fi
@@ -423,6 +463,14 @@ for name in "$@"; do
       result=fail
     fi
   fi
+  if [ -n "${detail_pattern}" ]; then
+    if final_reply "${log}" | grep -Ei "${detail_pattern}" | grep -Eiq "${detail_topic}"; then
+      printf 'Reply:  names a check\n'
+    else
+      printf 'Reply:  names no check\n'
+      result=fail
+    fi
+  fi
   if [ "${mode}" = complete ] && [ "${timed_out}" -eq 1 ]; then
     printf 'Run:    stopped after %ss without finishing\n' "${limit}"
     result=fail
@@ -431,7 +479,9 @@ for name in "$@"; do
     result=fail
   fi
 
-  if [ "${gate}" = yes ] || [ "${result}" = fail ]; then
+  if [ -n "${detail}" ]; then
+    printf 'Reply:\n%s\n' "$(final_reply "${log}")"
+  elif [ "${gate}" = yes ] || [ "${result}" = fail ]; then
     printf 'Reply:\n%s\n' "$(final_reply "${log}" | head -40)"
   fi
   if [ "${result}" = pass ]; then

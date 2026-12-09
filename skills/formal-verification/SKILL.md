@@ -8,7 +8,7 @@ description: Use when the user asks to formally verify, model check, or prove a 
 ## Overview
 
 Add machine-checked models for the parts of a project where bugs hide in interleavings, rare states, or unbounded
-inputs, and run them in the project's verify command and CI.
+inputs, and run them in the project's verify command, and in CI when the task includes CI.
 
 **Core principle:** the user confirms what "correct" means before any model exists, and a check counts only after it
 has been seen to fail on a planted bug.
@@ -81,8 +81,9 @@ as in a headless run or a delegated child, finish steps 1 and 2, give the propos
    - Run `sh formal/verify.sh` and confirm that every line passes.
    - Add it to the project's verify command, such as its verify script, Makefile target, or package script, and to
      the `## Verify` section of the project's `AGENTS.md`. Propose that section when it is missing.
-   - For GitHub Actions, adapt `<skill>/assets/formal-verification.yml` into `.github/workflows/`. For other CI, add
-     `sh formal/verify.sh` to the existing pipeline. Push or open a pull request only when the user asks.
+   - When the task includes CI, adapt `<skill>/assets/formal-verification.yml` into `.github/workflows/` for GitHub
+     Actions, or add `sh formal/verify.sh` to the existing pipeline for other CI. Otherwise propose that CI change.
+     Push or open a pull request only when the user asks.
 9. **Report.** Give the confirmed properties, the tool and bounds, the result of each check, the witnesses and
    mutants, any counterexamples and what they mean for the code, and what stays unverified, including the gap
    between the model and the code. Use "proved" only for Lean theorems without `sorry`; for TLC and Alloy, say

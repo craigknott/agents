@@ -60,7 +60,8 @@ task matches, even when the user does not name it. `tests/skills.sh` fails when 
 | Skill | What it does | Needs |
 |---|---|---|
 | `c4-architecture` | Builds one static HTML page with an interactive C4 model of the code: double-click drill-down, tooltips and detail panels, and request flows with sequence diagrams | Node 18 or later |
-| `formal-verification` | Confirms the properties with the user, then checks them with TLA+, Alloy 6, or Lean 4 through `formal/verify.sh` in the project's verify command and CI | Java 17 or later and curl; elan for Lean |
+| `formal-verification` | Confirms the properties with the user, then checks them with TLA+, Alloy 6, or Lean 4 through `formal/verify.sh` in the project's verify command, and in CI when the task includes it | Java 17 or later and curl; elan for Lean |
+| `deterministic-tooling` | Finds costs in a project's development loop that a script could remove, builds the smallest tool that removes each one as its own change, and proposes the tools that need a service, money, or settings changes | Nothing |
 
 ### Roles
 

@@ -9,6 +9,8 @@ Use for code reviews, audits, readiness checks, and risk assessments. Review wit
 - Give each finding a precise file and line reference, explain its impact, and avoid style-only comments.
 - Say how you confirmed each finding, such as the check you ran or the code path you traced. Mark a suspicion that
   you could not confirm as unconfirmed.
+- For each finding, name the deterministic check that would have caught it, such as a test, lint rule, or invariant
+  check, or say that none would.
 - Apply the reviewability and readability guidance in `~/.agents/instructions/workflow.md`. Treat its size guidance as
   a trigger to check reviewability, not a hard limit. Report concrete blind spots or maintainability risks rather than
   personal style preferences.
