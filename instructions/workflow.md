@@ -94,9 +94,10 @@ When you find one:
 
 - Name the tool, what it replaces, and what it costs, in your report, even when you build nothing.
 - Build the smallest version when the task's oracle needs it, or when the user or the repository's instructions ask
-  for tooling work, and it stays in the repository's tracked files and you can verify it now. Deliver it as its own
-  change with its own verification contract. Show once that it fails on a planted defect, and add it to the
-  repository's `## Verify` section.
+  for tooling work, and it stays in the repository's tracked files, adds no dependency the owner has not accepted, and
+  you can verify it now. Deliver it as its own change with its own verification contract. Show once that it fails on a
+  planted defect, and add it to the repository's verify command and `## Verify` section, or propose that section when
+  it is missing.
 - Otherwise propose it, and keep the task's diff to the task.
 - Propose, and do not do, anything that installs or starts a persistent service, spends money or usage, changes CI
   configuration or repository settings that the task did not ask for, touches another machine, or changes how every

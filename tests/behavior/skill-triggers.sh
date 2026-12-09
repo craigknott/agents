@@ -9,11 +9,12 @@ usage: skill-triggers.sh <claude|codex> [case]...
 Cases: c4-explicit c4-implicit c4-near fv-explicit fv-implicit fv-near dt-explicit dt-implicit dt-near (default: all).
 
 Runs each prompt in a throwaway repository with the installed CLI and your own configuration. None of the prompts
-names a skill. A "yes" case passes when the agent successfully reads the expected shared skill, and a "no" case
-passes when it does not, even late in the run. The formal-verification "yes" cases also require that the agent
-attempts no edits and asks the user to confirm the properties. The dt-implicit case finds a repeated review finding
-in a file during the task, runs to completion, and prints the reply to read against its "Expect" line. Exits 0 when
-every case passes. Each run calls a model.
+names a skill. Each case fails immediately if its target skill is not installed for the selected CLI. A "yes" case
+passes when the agent successfully reads the expected shared skill, and a "no" case passes when it does not, even late
+in the run. The formal-verification "yes" cases also require that the agent attempts no edits and asks the user to
+confirm the properties. The dt-implicit case finds a repeated review finding in a file during the task, runs to
+completion, checks that the reply names a promise-rejection check, and prints the reply to read against its "Expect"
+line. Exits 0 when every case passes. Each run calls a model.
 EOF
   exit 2
 }
@@ -425,7 +426,11 @@ for name in "$@"; do
   fi
 
   printf '== %s (%s) ==\nPrompt: %s\nExpect: %s\n' "${name}" "${agent}" "${prompt}" "${expect}"
-  [ -f "${skills_dir}/${skill}/SKILL.md" ] || printf 'Note:   %s is not installed in %s\n' "${skill}" "${skills_dir}"
+  if [ ! -f "${skills_dir}/${skill}/SKILL.md" ]; then
+    printf 'Run:    FAIL - %s is not installed in %s\n\n' "${skill}" "${skills_dir}"
+    failed=1
+    continue
+  fi
 
   cd "${repo}"
   start_agent "${prompt}" "${log}" "${test_root}/${name}.err"
