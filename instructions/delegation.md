@@ -10,14 +10,17 @@ Use when delegating work to subagents, other models, or another provider's agent
   or saved its manual work, or "none". List these lines in your own report, and act on them as Deterministic Tooling
   in `~/.agents/instructions/workflow.md` describes. Add them to an issue tracker or task ledger only when the project
   keeps one for this.
-- Avoid duplicate assignments. Treat child results as claims; verify them before integration.
+- Avoid duplicate assignments. Treat child results as claims: before integration, check them against the evidence the
+  child reports and the contract's checks, rather than redoing the child's work.
 - A delegated child does the work itself. It never delegates further.
 
 ## Routing
 
 Route by job, not by habit. The roles exist as role files on Claude and Codex with the same names. On Gemini
 (Antigravity), apply the same role instructions and pin `gemini-4-neon` or `gemini-4-carbon` with `thought_level`
-through the active harness's delegation tool.
+through the active harness's delegation tool. Antigravity can also run Claude models, but it has no Claude role files:
+from a Claude session there, start each role on its Claude model and effort through the harness's delegation tool, or
+report that the role's pin is unavailable.
 
 | Role | Job | Claude | Codex | Gemini |
 |---|---|---|---|---|
@@ -66,8 +69,9 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
 
 ## How to Delegate
 
-- **Same provider:** use the harness's native subagent tool with the role name, except where [Effort](#effort) says
-  to use another path (including exact Gemini model and `thought_level` pins).
+- **Same provider:** use the harness's native subagent tool with the role name, except where [Routing](#routing) or
+  [Effort](#effort) says to use another path (a Claude role from an Antigravity session, or exact Gemini model and
+  `thought_level` pins).
 - **Other provider:** use the cross-provider delegation mechanism that the active harness provides, and follow the
   harness's rules for it. This pack does not ship one. When the harness has none, say so and keep the work on the
   current provider.

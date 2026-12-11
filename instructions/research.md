@@ -13,3 +13,6 @@ repository pins. Say which source and version you used.
 
 Use official OpenAI documentation for OpenAI products. Context7 is unnecessary for general programming concepts,
 business logic, refactoring, or code review.
+
+A delegated role that may not use external integrations does not look documentation up itself. Put the documentation
+that a child needs in its brief, and have the child report any lookup that it still needs.
