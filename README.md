@@ -176,8 +176,9 @@ and effort that each Claude and Codex role file pins, and keep the Gemini (`gemi
 routing column valid and matching across both files. `tests/skills.sh` checks each skill's
 frontmatter, the bundled files its `SKILL.md` refers to, and its line in the Skills section of `AGENTS.md`.
 `tests/c4-architecture.sh` tests the C4 model validator and page builder with Node. `tests/formal-verification.sh`
-tests the formal verification runner against stubs that replay the real tools' output, so it runs offline. The other
-tests check the installers. None of these checks shows how a model interprets the instructions.
+tests the formal verification runner against stubs that replay the real tools' output, so it runs offline.
+`tests/verify.sh` checks that `scripts/verify.sh` rejects unknown or merged stage names. The other tests check the
+installers. None of these checks shows how a model interprets the instructions.
 
 To see that, run the scenario prompts after you change how agents handle a request or when a skill should load:
 

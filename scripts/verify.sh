@@ -74,8 +74,8 @@ if [ "$#" -eq 0 ]; then
 fi
 
 for stage in "$@"; do
-  case " ${all_stages} " in
-    *" ${stage} "*) ;;
+  case ${stage} in
+    syntax | tests | whitespace | shellcheck | actionlint) ;;
     *)
       printf 'Unknown stage: %s\nUsage: sh scripts/verify.sh [%s]\n' "${stage}" "$(printf '%s' "${all_stages}" | tr ' ' '|')" >&2
       exit 2
