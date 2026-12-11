@@ -5,7 +5,7 @@ Use when exploring, changing, or validating a repository.
 - Inspect the nearest repository instructions, manifests and lockfiles, scripts, CI, test configuration, and nearby code
   relevant to the task.
 - Follow established architecture, naming, ownership, and error-handling patterns.
-- Keep a repository's agent instructions in `AGENTS.md`, which both Claude Code and Codex read natively. Do not add a
+- Keep a repository's agent instructions in `AGENTS.md`, which Claude Code, Codex, and Antigravity read natively. Do not add a
   `CLAUDE.md` or `CLAUDE.local.md` beside it: either one stops Claude Code from reading `AGENTS.md` by default. When a
   repository already has both, propose merging them into `AGENTS.md`.
 

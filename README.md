@@ -1,6 +1,6 @@
 # Agents
 
-Personal, cross-repository instructions for coding agents in Claude Code and Codex.
+Personal, cross-repository instructions for coding agents in Claude Code, Codex, and Gemini (Antigravity).
 
 `AGENTS.md` and its referenced topic files are the source of truth for these cross-agent preferences. Tool-specific
 instruction files stay as thin forwarders so the same guidance is loaded everywhere without copying it. Harness-specific
@@ -25,7 +25,7 @@ git clone git@github.com:craigknott/agents.git ~/.agents
 ~/.agents/scripts/install.sh
 ```
 
-`install.sh` runs both tool installers. Each is idempotent, preserves unrelated files, and contains no credentials.
+`install.sh` runs all three tool installers. Each is idempotent, preserves unrelated files, and contains no credentials.
 Before replacing a role file that differs from this pack's version, or removing a retired one, an installer moves it to
 `backups/agents-pack/` in that tool's home under a timestamped name.
 
@@ -48,13 +48,25 @@ not installed. Configure Context7 in your own Codex config if `docs_researcher` 
 Claude Code reads a repository's `AGENTS.md` natively, but not anything under `~/.agents`, so the user import is still
 needed for these global instructions.
 
+**Gemini / Antigravity** (`scripts/install-gemini.sh`) uses `$GEMINI_CONFIG_DIR` when set, otherwise `~/.gemini` (plus
+`$GEMINI_HOME` when it points to a different directory, such as a harness-isolated Antigravity home). It:
+
+- links each shared skill in [skills](skills) into `config/skills/`, keeping any existing entry of the same name, and
+  removes links to shared skills that no longer exist;
+- adds `@[Global Agent Defaults](~/.agents/AGENTS.md)` to `AGENTS.md`.
+
+It does not install role files in `config/agents/`, because Antigravity custom agents only accept coarse model tiers
+(`inherit`, `flash_lite`, `flash`, `pro`) rather than exact `gemini-4-neon` / `gemini-4-carbon` and `thought_level` pins. It does not
+read or modify `config/config.json` or `config/mcp_config.json`.
+
 ### Skills
 
 `skills/` is the one home for shared skills in the open Agent Skills format. Codex reads `~/.agents/skills` natively as
-its user skills folder; the Claude installer links each skill into `~/.claude/skills`. When a third-party tool installs
-and updates a skill there, list it in `.gitignore` so that only skills authored here are tracked.
+its user skills folder; the Claude and Gemini installers link each skill into `~/.claude/skills` and
+`~/.gemini/config/skills`. When a third-party tool installs and updates a skill there, list it in `.gitignore` so that
+only skills authored here are tracked.
 
-`AGENTS.md`, which both tools always load, lists each skill with its trigger, so an agent uses the skill whenever the
+`AGENTS.md`, which all three tools load globally, lists each skill with its trigger, so an agent uses the skill whenever the
 task matches, even when the user does not name it. `tests/skills.sh` fails when that list and `skills/` disagree.
 
 | Skill | What it does | Needs |
@@ -131,7 +143,7 @@ printf '@~/.agents/AGENTS.md\n' > /path/to/tool/instructions-file.md
 - `instructions/` — focused guidance loaded only when the task matches the topic.
 - `codex/AGENTS.md`, `codex/agents/` — Codex forwarder and role definitions.
 - `claude/agents/` — Claude Code role definitions.
-- `skills/` — shared skills, read by Codex directly and linked into Claude Code.
+- `skills/` — shared skills, read by Codex directly and linked into Claude Code and Gemini (Antigravity).
 - `scripts/` — installers and their shared helpers.
 - `tests/` — checks for the installers, pinned models, role parity, the routing tables, and the shared skills.
 - `tests/behavior/` — scenario prompts that show how a real agent reads the instructions and when it loads a skill.
@@ -189,12 +201,14 @@ sh tests/toolchain/formal-verification.sh
 
 It downloads the pinned TLA+ and Alloy jars on first use and takes under a minute after that.
 
-After installing, confirm both tools load the shared instructions and roles:
+After installing, confirm the tools load the shared instructions, roles, and skills:
 
 ```sh
 cat ~/.claude/CLAUDE.md                 # contains @~/.agents/AGENTS.md
-ls ~/.claude/agents ~/.codex/agents
+cat ~/.gemini/AGENTS.md                 # contains @[Global Agent Defaults](~/.agents/AGENTS.md)
+ls ~/.claude/agents ~/.codex/agents ~/.claude/skills ~/.gemini/config/skills
 cd /tmp && claude -p "Which topic file covers delegation in your global instructions?"
+cd /tmp && agy -p "Which topic file covers delegation in your global instructions?"
 ```
 
 After changes are pushed, update another machine with:
