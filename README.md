@@ -144,7 +144,7 @@ printf '@~/.agents/AGENTS.md\n' > /path/to/tool/instructions-file.md
 - `codex/AGENTS.md`, `codex/agents/` — Codex forwarder and role definitions.
 - `claude/agents/` — Claude Code role definitions.
 - `skills/` — shared skills, read by Codex directly and linked into Claude Code and Gemini (Antigravity).
-- `scripts/` — installers and their shared helpers.
+- `scripts/` — installers, their shared helpers, and `verify.sh`, which runs every check.
 - `tests/` — checks for the installers, pinned models, role parity, the routing tables, and the shared skills.
 - `tests/behavior/` — scenario prompts that show how a real agent reads the instructions and when it loads a skill.
   They call a model, so they run only when you ask.
@@ -156,16 +156,18 @@ printf '@~/.agents/AGENTS.md\n' > /path/to/tool/instructions-file.md
 Run the checks after changing the pack:
 
 ```sh
-for f in scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh; do sh -n "$f"; done
-for t in tests/*.sh; do sh "$t"; done
-git diff --check
-shellcheck -S warning scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh tests/fixtures/formal/stubs/*
-actionlint .github/workflows/check.yml skills/formal-verification/assets/formal-verification.yml
+sh scripts/verify.sh
 ```
 
-[`check.yml`](.github/workflows/check.yml) runs these on Ubuntu and macOS for every push to `main` and every pull
-request. `.shellcheckrc` disables SC1007, because `CDPATH= cd` is intentional. CI has no Codex models cache, so the
-Codex half of `tests/models.sh` runs only locally.
+It runs every stage in order and exits non-zero when any fails: `syntax` (`sh -n` on each shell script), `tests` (each
+`tests/*.sh`), `whitespace` (`git diff --check` on every tracked file), `shellcheck` (`-S warning`), and `actionlint`. Name
+stages to run only those, such as `sh scripts/verify.sh tests`. A missing `shellcheck` or `actionlint` fails its stage
+rather than skipping it.
+
+[`check.yml`](.github/workflows/check.yml) runs the same script on Ubuntu and macOS for every push to `main` and every
+pull request; its lint job runs the `shellcheck` stage and actionlint from its pinned container image. `.shellcheckrc`
+disables SC1007, because `CDPATH= cd` is intentional. CI has no Codex models cache, so the Codex half of
+`tests/models.sh` runs only locally.
 
 `tests/models.sh` checks that every pinned Codex model is offered by the local Codex CLI (`models_cache.json`), and that
 Claude models are valid aliases or IDs. `tests/role-parity.sh` checks that each shared role has the same name and

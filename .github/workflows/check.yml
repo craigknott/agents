@@ -31,24 +31,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check shell syntax
-        run: |
-          for f in scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh; do
-            sh -n "$f"
-          done
-
-      - name: Run tests
-        run: |
-          status=0
-          for t in tests/*.sh; do
-            echo "::group::$t"
-            sh "$t" || { echo "::error::$t failed"; status=1; }
-            echo "::endgroup::"
-          done
-          exit "$status"
-
-      - name: Check whitespace
-        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+      - name: Run checks
+        run: sh scripts/verify.sh syntax tests whitespace
 
   lint:
     runs-on: ubuntu-latest
@@ -60,7 +44,7 @@ jobs:
       - name: Run shellcheck
         run: |
           shellcheck --version
-          shellcheck -S warning scripts/*.sh tests/*.sh tests/behavior/*.sh tests/toolchain/*.sh skills/*/assets/*.sh tests/fixtures/formal/stubs/*
+          sh scripts/verify.sh shellcheck
 
       - name: Run actionlint
         uses: docker://rhysd/actionlint:1.7.12
