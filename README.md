@@ -82,9 +82,9 @@ task matches, even when the user does not name it. `tests/skills.sh` fails when 
 | `scout` | Haiku medium | `gpt-6-luna` high | `gemini-4-neon` low | no |
 | `explorer` | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium | no |
 | `worker` | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium | yes |
-| `deep_worker` | Fable xhigh | `gpt-6.2-astra` xhigh | `gemini-4-carbon` high | yes |
+| `deep_worker` | Fable xhigh | `gpt-6.3-astra` xhigh | `gemini-4-carbon` high | yes |
 | `reviewer` | Opus high | `gpt-6.2-sol` high | `gemini-4-neon` high | no |
-| `deep_reviewer` | Fable high | `gpt-6.2-astra` high | `gemini-4-carbon` high | no |
+| `deep_reviewer` | Fable high | `gpt-6.3-astra` high | `gemini-4-carbon` high | no |
 | `docs_researcher` | — | `gpt-6.2-sol` medium | — | no |
 
 Claude and Codex role files pin model and effort independently of the configured child defaults. Gemini subagents do not

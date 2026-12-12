@@ -27,9 +27,9 @@ report that the role's pin is unavailable.
 | `scout` | High-volume scans of files, logs, or repository partitions | Haiku medium | `gpt-6-luna` high | `gemini-4-neon` low |
 | `explorer` | Targeted evidence gathering and path tracing | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium |
 | `worker` | Bounded implementation with a verification contract | Sonnet medium | `gpt-6.2-sol` medium | `gemini-4-neon` medium |
-| `deep_worker` | High-risk, long, or retried implementation with a verification contract | Fable xhigh | `gpt-6.2-astra` xhigh | `gemini-4-carbon` high |
+| `deep_worker` | High-risk, long, or retried implementation with a verification contract | Fable xhigh | `gpt-6.3-astra` xhigh | `gemini-4-carbon` high |
 | `reviewer` | Review of well-scoped changes | Opus high | `gpt-6.2-sol` high | `gemini-4-neon` high |
-| `deep_reviewer` | Ambiguous, complex, or high-risk review and design checks | Fable high | `gpt-6.2-astra` high | `gemini-4-carbon` high |
+| `deep_reviewer` | Ambiguous, complex, or high-risk review and design checks | Fable high | `gpt-6.3-astra` high | `gemini-4-carbon` high |
 
 Codex also has `docs_researcher` for OpenAI and Context7 documentation lookups.
 
@@ -48,7 +48,7 @@ the level from the task's risk level in `~/.agents/instructions/workflow.md`. Us
 
 | Task | Effort |
 |---|---|
-| High risk, work over about 30 minutes, or a retry after a lower level failed | `xhigh` on Fable or `gpt-6.2-astra`; `high` on `gemini-4-carbon` |
+| High risk, work over about 30 minutes, or a retry after a lower level failed | `xhigh` on Fable or `gpt-6.3-astra`; `high` on `gemini-4-carbon` |
 | Medium risk, a bug whose cause is unknown, or a change across modules | `high` |
 | Any other task | The role's pinned level |
 

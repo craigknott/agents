@@ -1,6 +1,6 @@
 name = "deep_worker"
 description = "Astra implementation agent for high-risk, long, or retried local changes and verification."
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "workspace-write"
 web_search = "disabled"
